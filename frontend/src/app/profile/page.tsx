@@ -14,6 +14,7 @@ import {
 } from "react";
 
 import { type Profile, updateProfile, updateProfilePhoto } from "@/api/profile";
+import { formatRole } from "@/constants/roles";
 import { useAuth } from "@/contexts/AuthContext";
 
 import "./AdminProfile.css";
@@ -594,7 +595,7 @@ export default function AdminProfile() {
               ) : (
                 <>
                   <h1>{activeProfile.name}</h1>
-                  <p className="role-text">{profile.role}</p>
+                  <p className="role-text">{formatRole(profile.role)}</p>
                 </>
               )}
             </div>
@@ -675,12 +676,12 @@ export default function AdminProfile() {
                 ) : isEditing ? (
                   <input
                     className="input input-readonly"
-                    value={profile.role}
+                    value={formatRole(profile.role)}
                     readOnly
                     tabIndex={-1}
                   />
                 ) : (
-                  <span className="detail-value">{profile.role}</span>
+                  <span className="detail-value">{formatRole(profile.role)}</span>
                 )}
               </div>
             </div>

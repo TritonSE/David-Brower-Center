@@ -50,6 +50,7 @@ vi.mock("../src/middleware/requireAuth", async () => {
   return {
     requireAuth,
     requireAdmin: [requireAuth],
+    requireOwner: [requireAuth],
     isAdminRequest: async (req: Request) => isAdmin(req),
     getRequestAuthUser: () => ({ supabase_user_id: "admin", profile_picture: null, role: "admin" }),
   };

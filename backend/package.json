@@ -10,6 +10,7 @@
     "dev": "tsx watch src/local.ts",
     "update-tag-colors": "tsx prisma/updateTagColors.ts",
     "backfill-demographics": "tsx prisma/backfillOrganizationDemographics.ts",
+    "set-owner": "tsx prisma/setOwner.ts",
     "start": "node dist/local.js",
     "build": "npx prisma generate && tsc && tsc-alias && cp -r src/generated dist/",
     "test": "vitest run",

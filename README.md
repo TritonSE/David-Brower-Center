@@ -76,6 +76,19 @@ Note when running `npx prisma migrate`: If you get a message saying that the dat
 
 To populate the `organizations` table with dummy data for local testing (e.g. GET `/organizations`), run `npx prisma db seed` from the `backend/` directory. The seed is configured in `prisma.config.ts` and is idempotent (skips if data already exists).
 
+### User roles
+
+Every user is either an **owner** or an **admin** (defined in `backend/src/lib/roles.ts`, enforced by a database constraint):
+
+- **Admin**: manages organizations and tags.
+- **Owner**: everything an admin can do, plus adding, editing, and removing users and approving or rejecting account requests.
+
+Owners change other users' roles from Manage > Users. Nobody can change their own role, so there is always at least one owner. To make the first owner (or recover if none is left), run from `backend/`:
+
+```
+npm run set-owner -- person@example.com
+```
+
 ### Viewing data
 
 Run `npx prisma studio` for a GUI to view the database

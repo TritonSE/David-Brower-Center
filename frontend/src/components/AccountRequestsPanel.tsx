@@ -8,6 +8,8 @@ import {
   getAccountCreationRequests,
   rejectAccountCreationRequest,
 } from "@/api/accountCreationRequests";
+import { canManageUsers } from "@/constants/roles";
+import { useAuth } from "@/contexts/AuthContext";
 
 type PendingAction = {
   id: string;
@@ -39,6 +41,9 @@ export default function AccountRequestsPanel({
 }: {
   onCountChange?: (count: number) => void;
 }) {
+  const { profile: currentUser } = useAuth();
+  // Only owners may approve or reject requests; the backend enforces this too.
+  const canManage = canManageUsers(currentUser?.role);
   const [requests, setRequests] = useState<AccountCreationRequest[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -186,26 +191,32 @@ export default function AccountRequestsPanel({
                         {formatRequestedAt(request.createdAt)}
                       </span>
                       <div className="flex items-center justify-end gap-3">
-                        <button
-                          type="button"
-                          disabled={isPending}
-                          onClick={() => void handleReject(request)}
-                          className="rounded-[40px] border border-[#b4b4b4] px-4 py-2 text-[14px] font-semibold text-[#484848] transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
-                        >
-                          {pendingAction?.id === request.id && pendingAction.type === "reject"
-                            ? "Rejecting..."
-                            : "Reject"}
-                        </button>
-                        <button
-                          type="button"
-                          disabled={isPending}
-                          onClick={() => void handleApprove(request)}
-                          className="rounded-[40px] bg-[#3b9a9a] px-4 py-2 text-[14px] font-semibold text-white transition-colors hover:bg-[#327f7f] disabled:cursor-not-allowed disabled:opacity-60"
-                        >
-                          {pendingAction?.id === request.id && pendingAction.type === "approve"
-                            ? "Approving..."
-                            : "Approve"}
-                        </button>
+                        {canManage ? (
+                          <>
+                            <button
+                              type="button"
+                              disabled={isPending}
+                              onClick={() => void handleReject(request)}
+                              className="rounded-[40px] border border-[#b4b4b4] px-4 py-2 text-[14px] font-semibold text-[#484848] transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                              {pendingAction?.id === request.id && pendingAction.type === "reject"
+                                ? "Rejecting..."
+                                : "Reject"}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isPending}
+                              onClick={() => void handleApprove(request)}
+                              className="rounded-[40px] bg-[#3b9a9a] px-4 py-2 text-[14px] font-semibold text-white transition-colors hover:bg-[#327f7f] disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                              {pendingAction?.id === request.id && pendingAction.type === "approve"
+                                ? "Approving..."
+                                : "Approve"}
+                            </button>
+                          </>
+                        ) : (
+                          <span className="text-[13px] text-[#6c6c6c]">Owner approval needed</span>
+                        )}
                       </div>
                     </div>
                   </div>

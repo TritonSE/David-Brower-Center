@@ -7,6 +7,7 @@ import type { Profile } from "@/api/profile";
 
 import { getUserProfileById } from "@/api/profile";
 import { isAbortError } from "@/api/request";
+import { formatRole } from "@/constants/roles";
 
 type ProfileInformationViewerPopupProps = {
   open: boolean;
@@ -130,7 +131,7 @@ export default function ProfileInformationViewerPopup({
               {isLoading ? "Loading..." : profileName}
             </h3>
             <p className="mt-1 w-full break-words text-[15px] leading-5 text-[#43a9ad]">
-              {profile ? fieldValue(profile.role) : ""}
+              {profile ? fieldValue(formatRole(profile.role)) : ""}
             </p>
           </aside>
 
@@ -189,7 +190,7 @@ export default function ProfileInformationViewerPopup({
                 <div>
                   <dt className="text-[13px] leading-5 text-[#484848]">Role</dt>
                   <dd className="mt-1 break-words text-[15px] leading-5 text-[#8f8f8f]">
-                    {fieldValue(profile.role)}
+                    {fieldValue(formatRole(profile.role))}
                   </dd>
                 </div>
               </dl>

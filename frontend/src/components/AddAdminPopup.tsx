@@ -3,6 +3,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 
 import { createUser, updateUser, type UserAccount } from "@/api/users";
+import { DEFAULT_ROLE, formatRole, isRole, type Role, ROLES } from "@/constants/roles";
+import { useAuth } from "@/contexts/AuthContext";
 import { proximaFontStyle } from "@/styles/fontStyles";
 
 type AddAdminPopupProps = {
@@ -38,12 +40,15 @@ export default function AddAdminPopup({
   const firstInputRef = useRef<HTMLInputElement | null>(null);
 
   const isEdit = mode === "edit";
+  const { profile: currentUser } = useAuth();
+  // The backend refuses self role changes, which also guarantees an owner always remains.
+  const isEditingSelf = isEdit && !!user && user.id === currentUser?.id;
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [role, setRole] = useState("");
+  const [role, setRole] = useState<Role>(DEFAULT_ROLE);
   const [password, setPassword] = useState("");
   const [emailError, setEmailError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -55,7 +60,7 @@ export default function AddAdminPopup({
     setLastName(user?.lastName ?? "");
     setEmail(user?.email ?? "");
     setPhone(user?.phone ?? "");
-    setRole(user?.role ?? "");
+    setRole(isRole(user?.role) ? user.role : DEFAULT_ROLE);
     setPassword("");
     setEmailError(null);
     setSubmitError(null);
@@ -102,14 +107,14 @@ export default function AddAdminPopup({
               firstName: firstName.trim() || null,
               lastName: lastName.trim() || null,
               phone: phone.trim() || null,
-              role: role.trim() || null,
+              role,
             })
           : await createUser({
               email: trimmedEmail,
               firstName: firstName.trim() || null,
               lastName: lastName.trim() || null,
               phone: phone.trim() || null,
-              role: role.trim() || null,
+              role,
               password: password.trim() || null,
             });
 
@@ -232,14 +237,29 @@ export default function AddAdminPopup({
               <label className="text-[14px] text-[#484848]" htmlFor={roleId}>
                 Role
               </label>
-              <input
+              <select
                 id={roleId}
-                className={inputClass}
-                placeholder="e.g. CEO"
+                className={`${inputClass} disabled:cursor-not-allowed disabled:bg-[#f2f2f2]`}
                 value={role}
-                onChange={(event) => setRole(event.target.value)}
-                disabled={isSubmitting}
-              />
+                onChange={(event) => {
+                  if (isRole(event.target.value)) setRole(event.target.value);
+                }}
+                disabled={isSubmitting || isEditingSelf}
+                aria-describedby={`${roleId}-hint`}
+              >
+                {ROLES.map((option) => (
+                  <option key={option} value={option}>
+                    {formatRole(option)}
+                  </option>
+                ))}
+              </select>
+              <p id={`${roleId}-hint`} className="text-[13px] text-[#6c6c6c]">
+                {isEditingSelf
+                  ? "You can't change your own role."
+                  : role === "owner"
+                    ? "Can also manage users and account requests."
+                    : "Can manage organizations and tags."}
+              </p>
             </div>
           </div>
 

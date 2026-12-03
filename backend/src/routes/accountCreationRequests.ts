@@ -2,8 +2,9 @@ import { type NextFunction, type Request, type Response, Router } from "express"
 import createError from "http-errors";
 
 import { prisma } from "../lib/prisma";
+import { DEFAULT_ROLE } from "../lib/roles";
 import { supabaseAdmin } from "../lib/supabaseClients";
-import { requireAdmin } from "../middleware/requireAuth";
+import { requireAdmin, requireOwner } from "../middleware/requireAuth";
 
 const router = Router();
 
@@ -128,7 +129,7 @@ router.get("/", ...requireAdmin, async (_req: Request, res: Response, next: Next
 /** POST /api/account-creation-requests/:id/approve */
 router.post(
   "/:id/approve",
-  ...requireAdmin,
+  ...requireOwner,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const rawId = parseRequestId(req.params.id);
@@ -183,7 +184,7 @@ router.post(
               name: accountRequest.name,
               first_name: firstName,
               last_name: lastName,
-              role: "admin",
+              role: DEFAULT_ROLE,
             },
           }),
           prisma.accountCreationRequest.delete({ where: { id: rawId } }),
@@ -202,7 +203,7 @@ router.post(
           id: invitedUser.id,
           email: invitedEmail,
           name: accountRequest.name ?? "",
-          role: "admin",
+          role: DEFAULT_ROLE,
         },
       });
     } catch (err: unknown) {
@@ -212,7 +213,7 @@ router.post(
 );
 
 /** DELETE /api/account-creation-requests/:id */
-router.delete("/:id", ...requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
+router.delete("/:id", ...requireOwner, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const rawId = parseRequestId(req.params.id);
 

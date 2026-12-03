@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import FilteringMenu from "./filteringmenu/FilteringMenu";
 import { ManageFilterIcon, ManageSearchIcon, SortArrowIcon } from "./icons/AppIcons";

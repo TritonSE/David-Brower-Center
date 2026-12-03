@@ -5,8 +5,9 @@ import createError from "http-errors";
 
 import { Prisma } from "../generated/prisma/client";
 import { prisma } from "../lib/prisma";
+import { DEFAULT_ROLE, isRole, ROLES } from "../lib/roles";
 import { supabaseAdmin, supabaseAuth } from "../lib/supabaseClients";
-import { getRequestAuthUser, requireAdmin } from "../middleware/requireAuth";
+import { getRequestAuthUser, requireAdmin, requireOwner } from "../middleware/requireAuth";
 
 const router = Router();
 const USER_ID_PATTERN =
@@ -28,6 +29,8 @@ type UserRow = {
   role: string;
   created_at: Date;
 };
+
+const INVALID_ROLE_MESSAGE = `role must be one of: ${ROLES.join(", ")}.`;
 
 type AuthOk = { ok: true; userId: string; email: string | null };
 type AuthFail = { ok: false; status: number; error: string };
@@ -183,7 +186,7 @@ router.get("/", ...requireAdmin, async (_req: Request, res: Response, next: Next
 });
 
 /** POST /api/users */
-router.post("/", ...requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
+router.post("/", ...requireOwner, async (req: Request, res: Response, next: NextFunction) => {
   try {
     if (!isRecord(req.body)) {
       return next(createError(400, "Request body must be a JSON object."));
@@ -194,7 +197,7 @@ router.post("/", ...requireAdmin, async (req: Request, res: Response, next: Next
     const firstName = toNullableTrimmedString(req.body.firstName);
     const lastName = toNullableTrimmedString(req.body.lastName);
     const phone = toNullableTrimmedString(req.body.phone);
-    const role = toNullableTrimmedString(req.body.role) ?? "admin";
+    const role = req.body.role ?? DEFAULT_ROLE;
 
     if (!email) {
       return next(createError(400, "email is required."));
@@ -205,8 +208,8 @@ router.post("/", ...requireAdmin, async (req: Request, res: Response, next: Next
     if (password !== null && password.length < 6) {
       return next(createError(400, "password must be at least 6 characters."));
     }
-    if (role.length === 0) {
-      return next(createError(400, "role must be a non-empty string."));
+    if (!isRole(role)) {
+      return next(createError(400, INVALID_ROLE_MESSAGE));
     }
 
     const existing = await prisma.user.findUnique({
@@ -268,7 +271,7 @@ router.post("/", ...requireAdmin, async (req: Request, res: Response, next: Next
 });
 
 /** DELETE /api/users/:id */
-router.delete("/:id", ...requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
+router.delete("/:id", ...requireOwner, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const rawId: unknown = req.params.id;
     if (typeof rawId !== "string" || !USER_ID_PATTERN.test(rawId)) {
@@ -437,7 +440,7 @@ router.patch("/profile/photo", async (req: Request, res: Response, next: NextFun
 });
 
 /** PATCH /api/users/:id */
-router.patch("/:id", ...requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
+router.patch("/:id", ...requireOwner, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const rawId: unknown = req.params.id;
     if (typeof rawId !== "string" || !USER_ID_PATTERN.test(rawId)) {
@@ -456,8 +459,16 @@ router.patch("/:id", ...requireAdmin, async (req: Request, res: Response, next: 
     const firstName = toNullableTrimmedString(req.body.firstName);
     const lastName = toNullableTrimmedString(req.body.lastName);
     const phone = toNullableTrimmedString(req.body.phone);
-    const role = toNullableTrimmedString(req.body.role) ?? existing.role;
+    const role: unknown = req.body.role ?? existing.role;
 
+    if (!isRole(role)) {
+      return next(createError(400, INVALID_ROLE_MESSAGE));
+    }
+    // Only owners reach this route, and none can change their own role, so an owner always
+    // remains: nobody can demote the last one.
+    if (rawId === getRequestAuthUser(req).supabase_user_id && role !== existing.role) {
+      return next(createError(403, "You cannot change your own role."));
+    }
     if (!isValidEmail(email)) {
       return next(createError(400, "email is invalid."));
     }

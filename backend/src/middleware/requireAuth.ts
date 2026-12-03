@@ -3,6 +3,7 @@ import createError from "http-errors";
 
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "../config";
 import { prisma } from "../lib/prisma";
+import { canManageContent, canManageUsers } from "../lib/roles";
 
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 
@@ -63,31 +64,44 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   }
 }
 
-const ensureAdmin: RequestHandler = (req, res, next) => {
-  if (!req.authUser) {
-    next(createError(500, "Authenticated user missing from request"));
-    return;
-  }
+function ensureRole(allowed: (role: string) => boolean, message: string): RequestHandler {
+  return (req, _res, next) => {
+    if (!req.authUser) {
+      next(createError(500, "Authenticated user missing from request"));
+      return;
+    }
 
-  if (req.authUser.role !== "admin") {
-    next(createError(403, "Admin access required"));
-    return;
-  }
+    if (!allowed(req.authUser.role)) {
+      next(createError(403, message));
+      return;
+    }
 
-  next();
-};
+    next();
+  };
+}
 
-export const requireAdmin: RequestHandler[] = [requireAuth, ensureAdmin];
+/** Owners and admins: managing organizations and tags. */
+export const requireAdmin: RequestHandler[] = [
+  requireAuth,
+  ensureRole(canManageContent, "Admin access required"),
+];
+
+/** Owners only: managing users and account requests. */
+export const requireOwner: RequestHandler[] = [
+  requireAuth,
+  ensureRole(canManageUsers, "Owner access required"),
+];
 
 /**
  * For public routes that return extra data to admins (e.g. private tags).
  * Never rejects: a missing, invalid, or non-admin token simply resolves to false.
+ * Owners count as admins here.
  */
 export async function isAdminRequest(req: Request): Promise<boolean> {
   if (typeof req.headers.authorization !== "string") return false;
   try {
     const user = await loadAuthenticatedUser(req);
-    return user.role === "admin";
+    return canManageContent(user.role);
   } catch {
     return false;
   }

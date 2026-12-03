@@ -12,6 +12,8 @@ import {
 } from "./icons/AppIcons";
 
 import { deleteUser, getUsers, type UserAccount } from "@/api/users";
+import { canManageUsers, formatRole } from "@/constants/roles";
+import { useAuth } from "@/contexts/AuthContext";
 
 function classNames(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -43,6 +45,9 @@ function getInitials(user: UserAccount): string {
 }
 
 export default function UsersPanel({ onCountChange }: { onCountChange?: (count: number) => void }) {
+  const { profile: currentUser } = useAuth();
+  // Only owners may add, edit, or remove users; the backend enforces this too.
+  const canManage = canManageUsers(currentUser?.role);
   const [accounts, setAccounts] = useState<UserAccount[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -102,7 +107,7 @@ export default function UsersPanel({ onCountChange }: { onCountChange?: (count: 
         getDisplayName(user).toLowerCase().includes(query) ||
         user.email.toLowerCase().includes(query) ||
         user.phone.toLowerCase().includes(query) ||
-        user.role.toLowerCase().includes(query)
+        formatRole(user.role).toLowerCase().includes(query)
       );
     });
   }, [accounts, searchQuery]);
@@ -112,8 +117,8 @@ export default function UsersPanel({ onCountChange }: { onCountChange?: (count: 
     () => selectedIds.filter((id) => visibleAccounts.some((user) => user.id === id)),
     [selectedIds, visibleAccounts],
   );
-  const allVisibleSelected =
-    visibleAccounts.length > 0 && selectedVisibleIds.length === visibleAccounts.length;
+  const selectableCount = visibleAccounts.filter((user) => user.id !== currentUser?.id).length;
+  const allVisibleSelected = selectableCount > 0 && selectedVisibleIds.length === selectableCount;
 
   const toggleRow = (id: string) => {
     setSelectedIds((current) =>
@@ -126,7 +131,9 @@ export default function UsersPanel({ onCountChange }: { onCountChange?: (count: 
       if (allVisibleSelected) {
         return current.filter((id) => !visibleAccounts.some((user) => user.id === id));
       }
-      const visibleIds = visibleAccounts.map((user) => user.id);
+      const visibleIds = visibleAccounts
+        .filter((user) => user.id !== currentUser?.id)
+        .map((user) => user.id);
       return Array.from(new Set([...current, ...visibleIds]));
     });
   };
@@ -216,34 +223,40 @@ export default function UsersPanel({ onCountChange }: { onCountChange?: (count: 
           </button>
         </div>
 
-        <div className="flex items-center gap-[32px]">
-          <button
-            type="button"
-            disabled={removeDisabled}
-            onClick={() => {
-              setRemoveError(null);
-              setIsRemoveConfirmOpen(true);
-            }}
-            className={classNames(
-              "font-proxima inline-flex items-center gap-[8px] text-[17px] font-semibold transition-colors",
-              removeDisabled
-                ? "cursor-not-allowed text-[#909090]"
-                : "text-[#d14343] hover:text-[#b23030]",
-            )}
-          >
-            <TrashIcon className="h-[20px] w-[20px]" />
-            <span>Remove Admin</span>
-          </button>
+        {canManage ? (
+          <div className="flex items-center gap-[32px]">
+            <button
+              type="button"
+              disabled={removeDisabled}
+              onClick={() => {
+                setRemoveError(null);
+                setIsRemoveConfirmOpen(true);
+              }}
+              className={classNames(
+                "font-proxima inline-flex items-center gap-[8px] text-[17px] font-semibold transition-colors",
+                removeDisabled
+                  ? "cursor-not-allowed text-[#909090]"
+                  : "text-[#d14343] hover:text-[#b23030]",
+              )}
+            >
+              <TrashIcon className="h-[20px] w-[20px]" />
+              <span>Remove Admin</span>
+            </button>
 
-          <button
-            type="button"
-            className="font-proxima inline-flex items-center gap-[12px] text-[17px] font-semibold text-[#3b9a9a]"
-            onClick={openAddForm}
-          >
-            <ManageAddIcon className="h-[18px] w-[18px]" />
-            <span>Add Admin</span>
-          </button>
-        </div>
+            <button
+              type="button"
+              className="font-proxima inline-flex items-center gap-[12px] text-[17px] font-semibold text-[#3b9a9a]"
+              onClick={openAddForm}
+            >
+              <ManageAddIcon className="h-[18px] w-[18px]" />
+              <span>Add Admin</span>
+            </button>
+          </div>
+        ) : (
+          <p className="font-proxima text-[14px] text-[#6c6c6c]">
+            Only owners can add, edit, or remove users.
+          </p>
+        )}
       </div>
 
       {removeError ? (
@@ -271,13 +284,15 @@ export default function UsersPanel({ onCountChange }: { onCountChange?: (count: 
             <div className="border-b border-black px-8 py-4">
               <div className="grid grid-cols-[1.5fr_1.6fr_1.2fr_1fr_auto] items-center gap-4 font-proxima text-[16px] text-black">
                 <div className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={allVisibleSelected}
-                    onChange={toggleAll}
-                    className="h-5 w-5 rounded-[3px] border border-[#909090] accent-[#3b9a9a]"
-                    aria-label="Select all accounts"
-                  />
+                  {canManage ? (
+                    <input
+                      type="checkbox"
+                      checked={allVisibleSelected}
+                      onChange={toggleAll}
+                      className="h-5 w-5 rounded-[3px] border border-[#909090] accent-[#3b9a9a]"
+                      aria-label="Select all accounts"
+                    />
+                  ) : null}
                   <span>Name</span>
                 </div>
                 <span>Email</span>
@@ -296,6 +311,7 @@ export default function UsersPanel({ onCountChange }: { onCountChange?: (count: 
                 const striped = index % 2 === 0;
                 const selected = selectedVisibleIds.includes(user.id);
                 const displayName = getDisplayName(user);
+                const isSelf = user.id === currentUser?.id;
 
                 return (
                   <div
@@ -307,13 +323,17 @@ export default function UsersPanel({ onCountChange }: { onCountChange?: (count: 
                   >
                     <div className="grid grid-cols-[1.5fr_1.6fr_1.2fr_1fr_auto] items-center gap-4">
                       <div className="flex items-center gap-[10px]">
-                        <input
-                          type="checkbox"
-                          checked={selected}
-                          onChange={() => toggleRow(user.id)}
-                          className="h-5 w-5 rounded-[3px] border border-[#909090] accent-[#3b9a9a]"
-                          aria-label={`Select ${displayName}`}
-                        />
+                        {canManage ? (
+                          <input
+                            type="checkbox"
+                            checked={selected}
+                            onChange={() => toggleRow(user.id)}
+                            disabled={isSelf}
+                            title={isSelf ? "You can't remove your own account." : undefined}
+                            className="h-5 w-5 rounded-[3px] border border-[#909090] accent-[#3b9a9a] disabled:cursor-not-allowed disabled:opacity-40"
+                            aria-label={`Select ${displayName}`}
+                          />
+                        ) : null}
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#d9d9d9] bg-white text-[16px] text-[#3b9a9a]">
                           {getInitials(user)}
                         </span>
@@ -334,18 +354,20 @@ export default function UsersPanel({ onCountChange }: { onCountChange?: (count: 
                       </span>
 
                       <span className="font-proxima text-[14px] text-[#484848]">
-                        {user.role || "—"}
+                        {user.role ? formatRole(user.role) : "—"}
                       </span>
 
-                      <div className="flex items-center justify-end">
-                        <button
-                          type="button"
-                          aria-label={`Edit ${displayName}`}
-                          onClick={() => openEditForm(user)}
-                          className="flex h-6 w-6 items-center justify-center"
-                        >
-                          <ManageEditIcon className="block h-5 w-5 text-[#6c6c6c]" />
-                        </button>
+                      <div className="flex w-6 items-center justify-end">
+                        {canManage ? (
+                          <button
+                            type="button"
+                            aria-label={`Edit ${displayName}`}
+                            onClick={() => openEditForm(user)}
+                            className="flex h-6 w-6 items-center justify-center"
+                          >
+                            <ManageEditIcon className="block h-5 w-5 text-[#6c6c6c]" />
+                          </button>
+                        ) : null}
                       </div>
                     </div>
                   </div>
