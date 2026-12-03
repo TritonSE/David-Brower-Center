@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -42,6 +43,23 @@ function EyeIcon({ show }: { show: boolean }) {
       className={styles.authIconEye}
       aria-hidden
     />
+  );
+}
+
+function BackToHomeLink() {
+  return (
+    <Link href="/" className={styles.backToHome}>
+      <svg
+        className={styles.backToHomeIcon}
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+        aria-hidden
+      >
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+      </svg>
+      Back to home
+    </Link>
   );
 }
 
@@ -129,6 +147,7 @@ export default function SignIn() {
   if (mode === "forgot" || mode === "forgot-sent") {
     return (
       <div className={styles.authPage}>
+        <BackToHomeLink />
         <div className={styles.authCard}>
           <h1 className={styles.authHeading}>Reset password</h1>
           {mode === "forgot-sent" ? (
@@ -186,6 +205,7 @@ export default function SignIn() {
   if (mode === "signup-success") {
     return (
       <div className={styles.confirmationView}>
+        <BackToHomeLink />
         <div className={styles.confirmationCard}>
           <h1 className={styles.confirmationHeading}>
             We&apos;ve received your
@@ -202,6 +222,7 @@ export default function SignIn() {
 
   return (
     <div className={styles.authPage}>
+      <BackToHomeLink />
       <div className={styles.authCard}>
         {mode === "signin" ? (
           <>

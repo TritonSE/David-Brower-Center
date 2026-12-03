@@ -1,14 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import AddAdminPopup from "./AddAdminPopup";
 import { ManageAddIcon, ManageEditIcon, ManageSearchIcon, TrashIcon } from "./icons/AppIcons";
 
-import { isAbortError } from "@/api/request";
-import { deleteUser, getUsers, type UserAccount } from "@/api/users";
+import { deleteUser, type UserAccount } from "@/api/users";
 import { canManageUsers, formatRole } from "@/constants/roles";
 import { useAuth } from "@/contexts/AuthContext";
+import { useUsers } from "@/contexts/UsersContext";
 
 function classNames(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -43,9 +43,13 @@ export default function UsersPanel({ onCountChange }: { onCountChange?: (count: 
   const { profile: currentUser } = useAuth();
   // Only owners may add, edit, or remove users; the backend enforces this too.
   const canManage = canManageUsers(currentUser?.role);
-  const [accounts, setAccounts] = useState<UserAccount[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const {
+    users: accounts,
+    setUsers: setAccounts,
+    isLoading,
+    error: loadError,
+    refetch: loadUsers,
+  } = useUsers();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -55,40 +59,6 @@ export default function UsersPanel({ onCountChange }: { onCountChange?: (count: 
   const [isRemoveConfirmOpen, setIsRemoveConfirmOpen] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
   const [removeError, setRemoveError] = useState<string | null>(null);
-
-  const abortRef = useRef<AbortController | null>(null);
-
-  const loadUsers = useCallback(async () => {
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-    setIsLoading(true);
-    setLoadError(null);
-
-    try {
-      const result = await getUsers(controller.signal);
-      if (controller.signal.aborted) return;
-      if (!result.success) {
-        setAccounts([]);
-        setLoadError(result.error || "Unable to load users.");
-        return;
-      }
-      setAccounts(result.data);
-    } catch (error) {
-      if (isAbortError(error)) return;
-      setAccounts([]);
-      setLoadError(getErrorMessage(error, "Unable to load users."));
-    } finally {
-      if (abortRef.current === controller) {
-        setIsLoading(false);
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    void loadUsers();
-    return () => abortRef.current?.abort();
-  }, [loadUsers]);
 
   useEffect(() => {
     onCountChange?.(accounts.length);

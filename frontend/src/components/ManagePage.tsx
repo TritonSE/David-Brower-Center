@@ -34,10 +34,11 @@ import type { TagRecord } from "@/api/tags";
 
 import { deleteOrganization, getOrganizationById } from "@/api/organization";
 import { isAbortError } from "@/api/request";
-import { deleteTag, getManageTags, updateTag } from "@/api/tags";
+import { deleteTag, updateTag } from "@/api/tags";
 import { compareNames, type SortDirection } from "@/constants/sorting";
 import { useAuth } from "@/contexts/AuthContext";
 import { useOrganizations } from "@/contexts/OrganizationsContext";
+import { useTags } from "@/contexts/TagsContext";
 import { proximaFontStyle } from "@/styles/fontStyles";
 
 type ManageMode = "npos" | "tags" | "requests" | "users";
@@ -89,12 +90,12 @@ export default function ManagePage() {
     error: loadError,
     refetch: refetchOrganizations,
   } = useOrganizations();
+  const { tags: manageTags, setTags: setManageTags } = useTags();
 
   const [activeManageMode, setActiveManageMode] = useState<ManageMode>("npos");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [manageTags, setManageTags] = useState<ManageTag[]>([]);
   const [accountRequestCount, setAccountRequestCount] = useState(0);
   const [userCount, setUserCount] = useState(0);
 
@@ -124,29 +125,6 @@ export default function ManagePage() {
   const handleRetry = useCallback(() => {
     void refetchOrganizations();
   }, [refetchOrganizations]);
-
-  useEffect(() => {
-    const abortController = new AbortController();
-    void (async () => {
-      try {
-        const tags = await getManageTags(abortController.signal);
-        if (abortController.signal.aborted) return;
-        setManageTags(
-          tags.map((tag) => ({
-            id: tag.id,
-            name: tag.name,
-            color: tag.color,
-            visibility: tag.visibility,
-            assignedOrganizations: tag.assignedOrganizations,
-          })),
-        );
-      } catch (error) {
-        if (abortController.signal.aborted) return;
-        console.error("Failed to load tags", error);
-      }
-    })();
-    return () => abortController.abort();
-  }, []);
 
   const fetchOrganizationDetail = useCallback(async (organizationId: string) => {
     detailAbortRef.current?.abort();
