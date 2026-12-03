@@ -3,7 +3,7 @@ import { del, get, handleAPIError, isAbortError, patch, post, put } from "./requ
 
 import type { APIResult } from "./request";
 
-const NOT_PROVIDED = "Not provided";
+export const NOT_PROVIDED = "Not provided";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;

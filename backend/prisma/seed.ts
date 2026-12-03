@@ -34,6 +34,8 @@ type OrgData = {
   projectId: string;
   name: string;
   sizeCategory?: string | null;
+  location?: string | null;
+  budget?: string | null;
   focus?: string;
   website?: string | null;
   relationships?: OrgRelationship[];
@@ -71,6 +73,8 @@ async function main(): Promise<void> {
         update: {
           name: org.name,
           sizeCategory: org.sizeCategory ?? null,
+          location: org.location ?? null,
+          budget: org.budget ?? null,
           website: org.website ?? null,
           tags: {
             deleteMany: {},
@@ -88,6 +92,8 @@ async function main(): Promise<void> {
           projectId: org.projectId,
           name: org.name,
           sizeCategory: org.sizeCategory ?? null,
+          location: org.location ?? null,
+          budget: org.budget ?? null,
           website: org.website ?? null,
           tags: {
             create: focusAreas.map((tagName: string) => ({

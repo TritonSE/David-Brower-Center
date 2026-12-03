@@ -142,6 +142,44 @@ describe("create organization (POST /api/organizations)", () => {
   });
 });
 
+describe("organization locations", () => {
+  it("collapses extra spaces in a new location", async () => {
+    const org = await createOrg({ location: "  Palo   Alto,  CA " });
+    expect(org.location).toBe("Palo Alto, CA");
+  });
+
+  it("reuses an existing spelling on create and edit", async () => {
+    await createOrg({ location: "Palo Alto, CA" });
+    const created = await createOrg({ location: "palo alto, ca" });
+    expect(created.location).toBe("Palo Alto, CA");
+
+    const other = await createOrg();
+    const res = await request(app)
+      .patch(`/api/organizations/${other.id}`)
+      .set(auth)
+      .send({ location: "PALO ALTO,  CA" });
+    expect(orgOf(res).location).toBe("Palo Alto, CA");
+  });
+
+  it("lets the only organization using a location fix its capitalization", async () => {
+    const org = await createOrg({ location: "palo alto, ca" });
+    const res = await request(app)
+      .patch(`/api/organizations/${org.id}`)
+      .set(auth)
+      .send({ location: "Palo Alto, CA" });
+    expect(orgOf(res).location).toBe("Palo Alto, CA");
+  });
+
+  it("clears the location when sent as null or blank", async () => {
+    const org = await createOrg({ location: "Oakland, CA" });
+    const res = await request(app)
+      .patch(`/api/organizations/${org.id}`)
+      .set(auth)
+      .send({ location: "   " });
+    expect(orgOf(res).location).toBeNull();
+  });
+});
+
 describe("get organization (GET /api/organizations/:id)", () => {
   it("returns 404 (not 500) for a malformed id", async () => {
     const res = await request(app).get("/api/organizations/not-a-uuid");

@@ -30,15 +30,6 @@ export type NpoProfileValues = {
 
 export const NPO_SIZE_OPTIONS = ["Large", "Medium", "Small", "Grassroots"] as const;
 
-export const LOCATION_OPTIONS = [
-  "Berkeley, CA",
-  "Oakland, CA",
-  "San Francisco, CA",
-  "San Jose, CA",
-  "Los Angeles, CA",
-  "Sacramento, CA",
-] as const;
-
 export const BUDGET_OPTIONS = [
   "Under $100K",
   "$100K–$500K",

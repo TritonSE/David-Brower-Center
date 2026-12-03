@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { BUDGET_OPTIONS, LOCATION_OPTIONS, NPO_SIZE_OPTIONS } from "./AddNpoShared";
+import { BUDGET_OPTIONS, NPO_SIZE_OPTIONS } from "./AddNpoShared";
 import {
   ChevronRightIcon,
   LocationIcon,
@@ -72,7 +72,8 @@ const ATTRIBUTE_FILTERS: Record<
   AttributeFilterCategory,
   { getValue: (org: OrganizationListItem) => string; order: readonly string[] }
 > = {
-  Location: { getValue: (org) => org.location, order: LOCATION_OPTIONS },
+  // Locations are entered by admins, so there is no preset order; they sort alphabetically.
+  Location: { getValue: (org) => org.location, order: [] },
   Size: { getValue: (org) => org.size, order: NPO_SIZE_OPTIONS },
   Budget: { getValue: (org) => org.budget, order: BUDGET_OPTIONS },
 };

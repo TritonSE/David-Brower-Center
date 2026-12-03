@@ -5,13 +5,13 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import styles from "./AddNpoPopup.module.css";
 import {
   BUDGET_OPTIONS,
-  LOCATION_OPTIONS,
   NPO_SIZE_OPTIONS,
   type NpoProfileValues,
   type SelectedFocusArea,
   toBudgetRange,
   withCurrentOption,
 } from "./AddNpoShared";
+import LocationInput from "./LocationInput";
 
 import type { TagMeta } from "@/api/tags";
 
@@ -424,19 +424,11 @@ export default function AddNpoProfileStep({ values, onChange, onNext }: AddNpoPr
           <label className={styles.caption} htmlFor={locationId}>
             Location
           </label>
-          <select
+          <LocationInput
             id={locationId}
-            className={styles.select}
             value={values.location}
-            onChange={(event) => updateValues({ location: event.target.value })}
-          >
-            <option value="">Select Location</option>
-            {withCurrentOption(LOCATION_OPTIONS, values.location).map((location) => (
-              <option key={location} value={location}>
-                {location}
-              </option>
-            ))}
-          </select>
+            onChange={(location) => updateValues({ location })}
+          />
         </div>
 
         <div>

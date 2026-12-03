@@ -10,6 +10,7 @@
     "projectId": "EII",
     "name": "Earth Island Institute",
     "sizeCategory": "Large",
+    "location": "Berkeley, CA",
     "focus": "Conservation | Environmental Justice | International Initiatives",
     "website": "https://www.earthisland.org",
     "relationships": [{ "partnerProjectId": "DBC", "tier": "PRIMARY" }]
@@ -18,6 +19,7 @@
     "projectId": "DBC-aia-east-bay",
     "name": "AIA East Bay",
     "sizeCategory": null,
+    "location": "Berkeley, CA",
     "website": "https://aiaeb.org",
     "relationships": [{ "partnerProjectId": "DBC", "tier": "PRIMARY" }]
   },
@@ -25,6 +27,7 @@
     "projectId": "DBC-berkeley-eci",
     "name": "Berkeley Executive Coaching Institute",
     "sizeCategory": null,
+    "location": "Berkeley, CA",
     "website": "https://www.berkeleyeci.com",
     "relationships": [{ "partnerProjectId": "DBC", "tier": "PRIMARY" }]
   },
@@ -32,6 +35,7 @@
     "projectId": "DBC-calflora",
     "name": "Calflora",
     "sizeCategory": "Small",
+    "location": "Berkeley, CA",
     "focus": "Conservation | Environmental Education",
     "website": "https://www.calflora.org",
     "relationships": [{ "partnerProjectId": "DBC", "tier": "PRIMARY" }]
@@ -40,6 +44,7 @@
     "projectId": "DBC-center-ecoliteracy",
     "name": "Center for Ecoliteracy",
     "sizeCategory": "Medium",
+    "location": "Berkeley, CA",
     "focus": "Environmental Education | Sustainable Agriculture and Food Systems | Youth Empowerment",
     "website": "https://www.ecoliteracy.org/home",
     "relationships": [{ "partnerProjectId": "DBC", "tier": "PRIMARY" }]
@@ -48,6 +53,7 @@
     "projectId": "DBC-center-good-food",
     "name": "Center for Good Food Purchasing",
     "sizeCategory": "Small",
+    "location": "Berkeley, CA",
     "focus": "Sustainable Agriculture and Food Systems",
     "website": "https://goodfoodpurchasing.org",
     "relationships": [{ "partnerProjectId": "DBC", "tier": "PRIMARY" }]
@@ -56,6 +62,7 @@
     "projectId": "DBC-ennova",
     "name": "Ennova Technologies",
     "sizeCategory": null,
+    "location": "Berkeley, CA",
     "website": "https://ennova-cfd.com",
     "relationships": [{ "partnerProjectId": "DBC", "tier": "PRIMARY" }]
   },
@@ -63,6 +70,7 @@
     "projectId": "DBC-farmlink",
     "name": "FarmLink",
     "sizeCategory": "Large",
+    "location": "Berkeley, CA",
     "focus": "Sustainable Agriculture and Food Systems | Environmental Justice",
     "website": "https://www.californiafarmlink.org",
     "relationships": [{ "partnerProjectId": "DBC", "tier": "PRIMARY" }]
@@ -71,6 +79,7 @@
     "projectId": "DBC-golden-gate-bird",
     "name": "Golden Gate Bird Alliance",
     "sizeCategory": "Small",
+    "location": "Berkeley, CA",
     "focus": "Conservation | Wildlife Protection | Environmental Education",
     "website": "https://goldengatebirdalliance.org",
     "relationships": [{ "partnerProjectId": "DBC", "tier": "PRIMARY" }]
@@ -79,6 +88,7 @@
     "projectId": "DBC-gridlab",
     "name": "GridLab",
     "sizeCategory": "Large",
+    "location": "Berkeley, CA",
     "website": "https://gridlab.org",
     "relationships": [{ "partnerProjectId": "DBC", "tier": "PRIMARY" }]
   },
@@ -86,6 +96,7 @@
     "projectId": "DBC-just-cities",
     "name": "Just Cities",
     "sizeCategory": "Small",
+    "location": "Berkeley, CA",
     "focus": "Environmental Justice | Community Resilience",
     "website": "https://justcitiesinstitute.org",
     "relationships": [{ "partnerProjectId": "DBC", "tier": "PRIMARY" }]
@@ -94,6 +105,7 @@
     "projectId": "DBC-kitchen-table",
     "name": "Kitchen Table Advisors",
     "sizeCategory": "Large",
+    "location": "Berkeley, CA",
     "focus": "Sustainable Agriculture and Food Systems | Community Resilience",
     "website": "https://www.kitchentableadvisors.org",
     "relationships": [{ "partnerProjectId": "DBC", "tier": "PRIMARY" }]
@@ -102,6 +114,7 @@
     "projectId": "DBC-maplight",
     "name": "MapLight",
     "sizeCategory": "Medium",
+    "location": "Berkeley, CA",
     "website": "https://www.maplight.org",
     "relationships": [{ "partnerProjectId": "DBC", "tier": "PRIMARY" }]
   },
@@ -109,6 +122,7 @@
     "projectId": "DBC-new-energy-nexus",
     "name": "New Energy Nexus",
     "sizeCategory": "Large",
+    "location": "Berkeley, CA",
     "website": "https://www.newenergynexus.com",
     "relationships": [{ "partnerProjectId": "DBC", "tier": "PRIMARY" }]
   },
@@ -116,6 +130,7 @@
     "projectId": "DBC-other-minds",
     "name": "Other Minds",
     "sizeCategory": "Small",
+    "location": "Berkeley, CA",
     "focus": "Environmental Arts | Environmental Education",
     "website": "https://www.otherminds.org",
     "relationships": [{ "partnerProjectId": "DBC", "tier": "PRIMARY" }]
@@ -124,6 +139,7 @@
     "projectId": "DBC-sage",
     "name": "SAGE",
     "sizeCategory": "Grassroots",
+    "location": "Berkeley, CA",
     "focus": "Sustainable Agriculture and Food Systems | Environmental Education",
     "website": "https://sagecenter.org",
     "relationships": [{ "partnerProjectId": "DBC", "tier": "PRIMARY" }]
@@ -132,6 +148,7 @@
     "projectId": "DBC-ucb-ccci",
     "name": "UCB CCCI",
     "sizeCategory": null,
+    "location": "Berkeley, CA",
     "website": "https://www.law.berkeley.edu/research/clee/research/climate/ccci",
     "relationships": [{ "partnerProjectId": "DBC", "tier": "PRIMARY" }]
   },
@@ -139,6 +156,7 @@
     "projectId": "DBC-ucb-ciee",
     "name": "UCB CIEE",
     "sizeCategory": null,
+    "location": "Berkeley, CA",
     "website": "https://uc-ciee.org",
     "relationships": [{ "partnerProjectId": "DBC", "tier": "PRIMARY" }]
   },
@@ -146,6 +164,7 @@
     "projectId": "DBC-ucb-path",
     "name": "UCB PATH",
     "sizeCategory": null,
+    "location": "Berkeley, CA",
     "website": "https://uc-ciee.org",
     "relationships": [{ "partnerProjectId": "DBC", "tier": "PRIMARY" }]
   },
@@ -153,6 +172,7 @@
     "projectId": "DBC-ucb-safetrec",
     "name": "UCB SafeTREC",
     "sizeCategory": null,
+    "location": "Berkeley, CA",
     "website": "https://safetrec.berkeley.edu/home",
     "relationships": [{ "partnerProjectId": "DBC", "tier": "PRIMARY" }]
   },
@@ -160,6 +180,7 @@
     "projectId": "DBC-ucb-tsrc",
     "name": "UCB Transportation Sustainability Research Center",
     "sizeCategory": null,
+    "location": "Berkeley, CA",
     "website": "https://tsrc.berkeley.edu",
     "relationships": [{ "partnerProjectId": "DBC", "tier": "PRIMARY" }]
   },
@@ -233,6 +254,7 @@
     "projectId": "109",
     "name": "CA Institute for Community, Art & Nature",
     "sizeCategory": "Grassroots",
+    "location": "Berkeley, CA",
     "focus": "Environmental Arts | Environmental Education | Indigenous Communities",
     "website": "https://californiaican.org/",
     "relationships": [
@@ -475,6 +497,7 @@
     "projectId": "007",
     "name": "International Marine Mammal Project",
     "sizeCategory": "Small",
+    "location": "Berkeley, CA",
     "focus": "International Initiatives | Oceans and Water | Wildlife Protection",
     "website": "https://savedolphins.eii.org/",
     "relationships": [
@@ -651,6 +674,7 @@
     "projectId": "012",
     "name": "Sacred Lands Film Project",
     "sizeCategory": "Grassroots",
+    "location": "Berkeley, CA",
     "focus": "Environmental Education | Environmental Justice | Indigenous Communities",
     "website": "http://www.sacredland.org/",
     "relationships": [
@@ -827,6 +851,7 @@
     "projectId": "030",
     "name": "Women's Earth Alliance",
     "sizeCategory": "Large",
+    "location": "Berkeley, CA",
     "focus": "Climate Change Solutions | Environmental Justice | International Initiatives | Women's Environmental Leadership",
     "website": "https://womensearthalliance.org/",
     "relationships": [

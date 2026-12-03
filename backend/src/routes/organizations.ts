@@ -99,6 +99,35 @@ function toUniqueTrimmedStrings(value: unknown): string[] {
   return strings;
 }
 
+/**
+ * Cleans up an admin-entered location. Extra spaces are collapsed, and if another
+ * organization already uses the same location with different capitalization, that
+ * spelling is reused so the graph filter does not list it twice.
+ */
+async function resolveLocation(
+  db: Prisma.TransactionClient,
+  value: unknown,
+  excludeOrganizationId?: string,
+): Promise<string | null> {
+  const location = toOptionalTrimmedString(value)?.replace(/\s+/g, " ");
+  if (!location) return null;
+
+  const others = await db.organization.findMany({
+    where: {
+      location: { not: null },
+      ...(excludeOrganizationId ? { id: { not: excludeOrganizationId } } : {}),
+    },
+    distinct: ["location"],
+    orderBy: { location: "asc" },
+    select: { location: true },
+  });
+  const existing = others.map((org) => org.location);
+  if (existing.includes(location)) return location;
+
+  const key = location.toLowerCase();
+  return existing.find((other) => other?.toLowerCase() === key) ?? location;
+}
+
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Reads a UUID route param, responding 404 for anything that cannot be a valid id. */
@@ -446,7 +475,7 @@ router.post("/", ...requireAdmin, async (req: Request, res: Response, next: Next
           projectId,
           sizeCategory: toOptionalTrimmedString(orgBody.sizeCategory),
           website: toOptionalTrimmedString(orgBody.website),
-          location: toOptionalTrimmedString(orgBody.location),
+          location: await resolveLocation(tx, orgBody.location),
           budget: toOptionalTrimmedString(orgBody.budget),
           description: toOptionalTrimmedString(orgBody.description),
           mission: toOptionalTrimmedString(orgBody.mission),
@@ -490,7 +519,6 @@ router.patch("/:id", ...requireAdmin, async (req: Request, res: Response, next: 
     const optionalStringFields = [
       "sizeCategory",
       "website",
-      "location",
       "budget",
       "description",
       "mission",
@@ -524,6 +552,10 @@ router.patch("/:id", ...requireAdmin, async (req: Request, res: Response, next: 
         const kept = new Set(nextImages);
         removed = existing.images.filter((url) => !kept.has(url));
         data.images = { set: nextImages };
+      }
+
+      if ("location" in orgBody) {
+        data.location = await resolveLocation(tx, orgBody.location, id);
       }
 
       if (replaceTags) {
