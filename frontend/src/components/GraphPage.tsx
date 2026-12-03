@@ -24,6 +24,7 @@ import {
   type OrganizationDetail,
   type OrganizationListItem,
 } from "@/api/organization";
+import { isAbortError } from "@/api/request";
 import { useOrganizations } from "@/contexts/OrganizationsContext";
 import { proximaFontStyle } from "@/styles/fontStyles";
 
@@ -117,10 +118,6 @@ function pruneSelection(previous: Set<string>, validIds: Set<string>): Set<strin
   if (previous.size === 0) return previous;
   const next = new Set([...previous].filter((id) => validIds.has(id)));
   return next.size === previous.size ? previous : next;
-}
-
-function isAbortError(error: unknown): boolean {
-  return error instanceof DOMException && error.name === "AbortError";
 }
 
 function getErrorMessage(error: unknown, fallback: string): string {

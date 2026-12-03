@@ -2,7 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import AddTagPopup from "../AddTagPopup";
+import InlineToast from "./InlineToast";
+import TagRow from "./TagRow";
+
+import type { AssignedOrganization, ManageTag, ManageTagDraft } from "./types";
+import type { TagRecord, TagVisibility } from "@/api/tags";
+
+import AddTagPopup from "@/components/AddTagPopup";
 import {
   ManageDraftLockIcon,
   ManagePublishedIcon,
@@ -10,14 +16,7 @@ import {
   ManageSortIcon,
   ManageTagFillIcon,
   PlusSmallIcon,
-} from "../icons/AppIcons";
-
-import InlineToast from "./InlineToast";
-import TagRow from "./TagRow";
-
-import type { AssignedOrganization, ManageTag, ManageTagDraft } from "./types";
-import type { TagRecord, TagVisibility } from "@/api/tags";
-
+} from "@/components/icons/AppIcons";
 import { compareNames, type SortDirection } from "@/constants/sorting";
 import { proximaFontStyle } from "@/styles/fontStyles";
 

@@ -3,10 +3,10 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { createAccountCreationRequest } from "../../api/accountCreationRequests";
-import { sendPasswordReset, signIn } from "../../services/auth";
-
 import styles from "./SignIn.module.css";
+
+import { createAccountCreationRequest } from "@/api/accountCreationRequests";
+import { sendPasswordReset, signIn } from "@/services/auth";
 
 function EyeIcon({ show }: { show: boolean }) {
   if (show) {
@@ -35,7 +35,7 @@ function EyeIcon({ show }: { show: boolean }) {
   }
   return (
     <Image
-      src="/Sign_In/svgs/Mask.svg"
+      src="/signIn/svgs/mask.svg"
       alt=""
       width={24}
       height={24}

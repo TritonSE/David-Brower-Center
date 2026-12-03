@@ -33,6 +33,7 @@ import type { APIResult } from "@/api/request";
 import type { TagRecord } from "@/api/tags";
 
 import { deleteOrganization, getOrganizationById } from "@/api/organization";
+import { isAbortError } from "@/api/request";
 import { deleteTag, getManageTags, updateTag } from "@/api/tags";
 import { compareNames, type SortDirection } from "@/constants/sorting";
 import { useAuth } from "@/contexts/AuthContext";
@@ -45,10 +46,6 @@ const POPUP_FADE_DURATION_MS = 200;
 
 function classNames(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
-}
-
-function isAbortError(error: unknown): boolean {
-  return error instanceof DOMException && error.name === "AbortError";
 }
 
 function getErrorMessage(error: unknown, fallback: string): string {

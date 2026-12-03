@@ -1,15 +1,14 @@
 "use client";
 import { useRef, useState } from "react";
 
-import AddTagPopup from "../AddTagPopup";
-import { ManageCaretIcon, ManageEditIcon } from "../icons/AppIcons";
-
 import AssignedOrganizationList from "./AssignedOrganizationList";
 import AssignOrganizationsDialog from "./AssignOrganizationsDialog";
 
 import type { InlineToastAction } from "./InlineToast";
 import type { AssignedOrganization, ManageTag, ManageTagDraft } from "./types";
 
+import AddTagPopup from "@/components/AddTagPopup";
+import { ManageCaretIcon, ManageEditIcon } from "@/components/icons/AppIcons";
 import { proximaFontStyle, rubikFontStyle } from "@/styles/fontStyles";
 
 type ToastConfig = {

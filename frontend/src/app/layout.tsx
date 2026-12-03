@@ -1,10 +1,10 @@
 import { Geist, Geist_Mono, Rubik } from "next/font/google";
 
-import Layout from "../components/Layout";
-import { AuthProvider } from "../contexts/AuthContext";
-import { OrganizationsProvider } from "../contexts/OrganizationsContext";
-
 import type { Metadata } from "next";
+
+import Layout from "@/components/Layout";
+import { AuthProvider } from "@/contexts/AuthContext";
+import { OrganizationsProvider } from "@/contexts/OrganizationsContext";
 import "./globals.css";
 
 const geistSans = Geist({

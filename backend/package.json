@@ -13,7 +13,6 @@
     "set-owner": "tsx prisma/setOwner.ts",
     "start": "node dist/local.js",
     "build": "npx prisma generate && tsc && tsc-alias && cp -r src/generated dist/",
-    "test": "vitest run",
     "check-git-hooks": "cd .. && node .secret-scan/secret-scan.js -- --check-git-hooks",
     "format": "npm run check-git-hooks && prettier --write .",
     "lint-fix": "npm run check-git-hooks && (eslint --fix --cache --report-unused-disable-directives . || true) && prettier --write .",
@@ -45,7 +44,6 @@
     "ts-node-dev": "^2.0.0",
     "tsc-alias": "^1.8.16",
     "tsx": "^4.21.0",
-    "typescript": "^5.9.3",
-    "vitest": "^5.0.3"
+    "typescript": "^5.9.3"
   }
 }

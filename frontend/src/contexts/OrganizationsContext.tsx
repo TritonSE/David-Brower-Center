@@ -15,11 +15,8 @@ import type { APIResult } from "@/api/request";
 import type { ReactNode } from "react";
 
 import { getOrganizationRelationships, getOrganizations } from "@/api/organization";
+import { isAbortError } from "@/api/request";
 import { useAuth } from "@/contexts/AuthContext";
-
-function isAbortError(error: unknown): boolean {
-  return error instanceof DOMException && error.name === "AbortError";
-}
 
 function getErrorMessage(error: unknown, fallback: string): string {
   if (error instanceof Error && error.message.trim().length > 0) {

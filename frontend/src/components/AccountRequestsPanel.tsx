@@ -8,6 +8,7 @@ import {
   getAccountCreationRequests,
   rejectAccountCreationRequest,
 } from "@/api/accountCreationRequests";
+import { isAbortError } from "@/api/request";
 import { canManageUsers } from "@/constants/roles";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -63,7 +64,7 @@ export default function AccountRequestsPanel({
       const nextRequests = await getAccountCreationRequests(controller.signal);
       setRequests(nextRequests);
     } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") return;
+      if (isAbortError(error)) return;
       setRequests([]);
       setLoadError(getErrorMessage(error, "Unable to load account requests."));
     } finally {

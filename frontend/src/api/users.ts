@@ -1,5 +1,5 @@
 import { authHeaders, getAccessToken } from "./auth";
-import { del, get, handleAPIError, isAbortError, patch, post } from "./request";
+import { del, get, handleAPIError, patch, post } from "./request";
 
 import type { APIResult } from "./request";
 
@@ -74,7 +74,6 @@ export async function getUsers(signal?: AbortSignal): Promise<APIResult<UserAcco
     }
     return { success: true, data: payload.users.map(parseUser) };
   } catch (error) {
-    if (isAbortError(error)) throw error;
     return handleAPIError(error);
   }
 }
@@ -104,7 +103,6 @@ export async function createUser(
     }
     return { success: true, data: parseUser(payload.user) };
   } catch (error) {
-    if (isAbortError(error)) throw error;
     return handleAPIError(error);
   }
 }
@@ -134,7 +132,6 @@ export async function updateUser(
     }
     return { success: true, data: parseUser(payload.user) };
   } catch (error) {
-    if (isAbortError(error)) throw error;
     return handleAPIError(error);
   }
 }
@@ -145,7 +142,6 @@ export async function deleteUser(id: string, signal?: AbortSignal): Promise<APIR
     await del(`/api/users/${encodeURIComponent(id)}`, authHeaders(token), undefined, signal);
     return { success: true, data: undefined };
   } catch (error) {
-    if (isAbortError(error)) throw error;
     return handleAPIError(error);
   }
 }

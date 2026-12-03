@@ -2,19 +2,19 @@
 
 import { usePathname, useRouter } from "next/navigation";
 
-import { type AuthContextValue, useAuth } from "../contexts/AuthContext";
-
 import Navbar from "./Navbar";
 import ProfileButton from "./ProfileButton";
 import SignInButton from "./SignInButton";
 
 import type { ReactNode } from "react";
 
+import { type AuthContextValue, useAuth } from "@/contexts/AuthContext";
+
 type LayoutProps = {
   children: ReactNode;
 };
 
-const DEFAULT_AVATAR_SRC = "/AdminProfilePngs/default-avatar.svg";
+const DEFAULT_AVATAR_SRC = "/adminProfile/defaultAvatar.svg";
 
 export default function Layout({ children }: LayoutProps) {
   const auth: AuthContextValue = useAuth();

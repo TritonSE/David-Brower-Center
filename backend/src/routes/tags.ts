@@ -71,12 +71,10 @@ router.post("/", ...requireAdmin, async (req: Request, res: Response, next: Next
       );
     }
 
-    const description =
-      body.description === undefined || body.description === null
-        ? null
-        : typeof body.description === "string"
-          ? body.description.trim() || null
-          : null;
+    let description: string | null = null;
+    if (typeof body.description === "string") {
+      description = body.description.trim() || null;
+    }
 
     let color: string = getColorFor(name);
     if (body.color !== undefined && body.color !== null) {

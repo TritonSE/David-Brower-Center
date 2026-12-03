@@ -2,11 +2,11 @@
 
 import { useRef, useState } from "react";
 
-import { TrashIcon } from "../icons/AppIcons";
-
 import RemoveAssignedOrganizationDialog from "./RemoveAssignedOrganizationDialog";
 
 import type { AssignedOrganization } from "./types";
+
+import { TrashIcon } from "@/components/icons/AppIcons";
 
 type AssignedOrganizationListProps = {
   onRemoveOrganization: (organizationId: string) => void;

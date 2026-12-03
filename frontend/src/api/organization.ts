@@ -1,5 +1,5 @@
 import { authHeaders, getAccessToken, optionalAuthHeaders } from "./auth";
-import { del, get, handleAPIError, isAbortError, patch, post, put } from "./request";
+import { del, get, handleAPIError, patch, post, put } from "./request";
 
 import type { APIResult } from "./request";
 
@@ -262,7 +262,6 @@ export async function getImageUploadUrl(
     const payload: unknown = await response.json();
     return { success: true, data: parseImageUploadUrlResult(payload) };
   } catch (error) {
-    if (isAbortError(error)) throw error;
     return handleAPIError(error);
   }
 }
@@ -300,7 +299,6 @@ export async function recordOrganizationImages(
     const organization = parseOrganizationPayload(payload);
     return { success: true, data: parseOrganizationDetail(organization) };
   } catch (error) {
-    if (isAbortError(error)) throw error;
     return handleAPIError(error);
   }
 }
@@ -314,9 +312,6 @@ export async function getOrganizations(
     const organizations = parseOrganizationsPayload(payload);
     return { success: true, data: organizations.map(parseOrganizationListItem) };
   } catch (error) {
-    if (isAbortError(error)) {
-      throw error;
-    }
     return handleAPIError(error);
   }
 }
@@ -361,9 +356,6 @@ export async function getOrganizationRelationships(
     }
     return { success: true, data: relationships };
   } catch (error) {
-    if (isAbortError(error)) {
-      throw error;
-    }
     return handleAPIError(error);
   }
 }
@@ -382,9 +374,6 @@ export async function getOrganizationById(
     const organization = parseOrganizationPayload(payload);
     return { success: true, data: parseOrganizationDetail(organization) };
   } catch (error) {
-    if (isAbortError(error)) {
-      throw error;
-    }
     return handleAPIError(error);
   }
 }
@@ -416,9 +405,6 @@ export async function createOrganization(
     const organization = parseOrganizationPayload(payload);
     return { success: true, data: parseOrganizationDetail(organization) };
   } catch (error) {
-    if (isAbortError(error)) {
-      throw error;
-    }
     return handleAPIError(error);
   }
 }
@@ -456,9 +442,6 @@ export async function replaceOrganizationRelationships(
     }
     return { success: true, data: saved };
   } catch (error) {
-    if (isAbortError(error)) {
-      throw error;
-    }
     return handleAPIError(error);
   }
 }
@@ -491,9 +474,6 @@ export async function deleteOrganization(
     );
     return { success: true, data: undefined };
   } catch (error) {
-    if (isAbortError(error)) {
-      throw error;
-    }
     return handleAPIError(error);
   }
 }
@@ -519,9 +499,6 @@ export async function updateOrganization(
     const organization = parseOrganizationPayload(payload);
     return { success: true, data: parseOrganizationDetail(organization) };
   } catch (error) {
-    if (isAbortError(error)) {
-      throw error;
-    }
     return handleAPIError(error);
   }
 }

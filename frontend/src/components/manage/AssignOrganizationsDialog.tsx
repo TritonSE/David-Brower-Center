@@ -2,11 +2,11 @@
 
 import { type RefObject, useEffect, useId, useMemo, useRef, useState } from "react";
 
-import { FilterIcon, SearchIcon } from "../icons/AppIcons";
-
 import styles from "./AssignOrganizationsDialog.module.css";
 
 import type { AssignedOrganization } from "./types";
+
+import { FilterIcon, SearchIcon } from "@/components/icons/AppIcons";
 
 type AssignOrganizationsDialogProps = {
   assignedOrganizations: AssignedOrganization[];

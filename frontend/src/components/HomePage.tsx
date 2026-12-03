@@ -11,13 +11,10 @@ import type { OrganizationDetail } from "@/api/organization";
 import type { APIResult } from "@/api/request";
 
 import { getOrganizationById } from "@/api/organization";
+import { isAbortError } from "@/api/request";
 import { useOrganizations } from "@/contexts/OrganizationsContext";
 import { proximaFontStyle } from "@/styles/fontStyles";
 const POPUP_FADE_DURATION_MS = 200;
-
-function isAbortError(error: unknown): boolean {
-  return error instanceof DOMException && error.name === "AbortError";
-}
 
 function getErrorMessage(error: unknown, fallback: string): string {
   if (error instanceof Error && error.message.trim().length > 0) {

@@ -8,6 +8,7 @@ import SortMenuPopup, { SORT_OPTIONS } from "./SortMenuPopup";
 import type { SortOption } from "./SortMenuPopup";
 import type { OrganizationTag } from "@/api/organization";
 
+import { isAbortError } from "@/api/request";
 import { getTags } from "@/api/tags";
 import { getDarkerShade } from "@/constants/tagColors";
 
@@ -66,10 +67,6 @@ type NpoListViewProps = {
   selectedId?: string | null;
   onSelect?: (row: Row) => void;
 };
-
-function isAbortError(error: unknown): boolean {
-  return error instanceof DOMException && error.name === "AbortError";
-}
 
 export function NpoListView({ rows, selectedId, onSelect }: NpoListViewProps) {
   const [search, setSearch] = useState("");

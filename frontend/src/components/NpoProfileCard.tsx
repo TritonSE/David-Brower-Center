@@ -1,11 +1,6 @@
 import Image from "next/image";
 import { useMemo } from "react";
 
-import RelationshipViewCard, {
-  type RelatedNpo,
-  type RelationshipTier,
-} from "../app/components/RelationshipViewCard";
-
 import { LocationIcon, MoneyIcon, PeopleIcon } from "./icons/AppIcons";
 
 import type {
@@ -16,6 +11,10 @@ import type {
 } from "@/api/organization";
 import type { ReactElement } from "react";
 
+import RelationshipViewCard, {
+  type RelatedNpo,
+  type RelationshipTier,
+} from "@/app/components/RelationshipViewCard";
 import { getPlaceholderImage, getPlaceholderLogo } from "@/constants/placeholderImages";
 import { getDarkerShade } from "@/constants/tagColors";
 import { useOrganizations } from "@/contexts/OrganizationsContext";

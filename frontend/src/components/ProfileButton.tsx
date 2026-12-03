@@ -71,7 +71,7 @@ export default function ProfileButton({ name, avatarSrc, onSignOut }: ProfileBut
 
           <Link href="/profile" className={styles.item} onClick={() => setIsOpen(false)}>
             <Image
-              src="/AdminProfilePngs/gg_profile.png"
+              src="/adminProfile/ggProfile.png"
               className={styles.itemIcon}
               alt=""
               width={20}
@@ -82,7 +82,7 @@ export default function ProfileButton({ name, avatarSrc, onSignOut }: ProfileBut
 
           <Link href="/manage" className={styles.item} onClick={() => setIsOpen(false)}>
             <Image
-              src="/AdminProfilePngs/material-symbols_manage-accounts-rounded.png"
+              src="/adminProfile/materialSymbolsManageAccountsRounded.png"
               className={styles.itemIcon}
               alt=""
               width={20}
@@ -100,7 +100,7 @@ export default function ProfileButton({ name, avatarSrc, onSignOut }: ProfileBut
             }}
           >
             <Image
-              src="/AdminProfilePngs/material-symbols_logout-rounded.png"
+              src="/adminProfile/materialSymbolsLogoutRounded.png"
               className={styles.itemIcon}
               alt=""
               width={20}

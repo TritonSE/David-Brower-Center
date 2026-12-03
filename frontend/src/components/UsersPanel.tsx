@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AddAdminPopup from "./AddAdminPopup";
 import { ManageAddIcon, ManageEditIcon, ManageSearchIcon, TrashIcon } from "./icons/AppIcons";
 
+import { isAbortError } from "@/api/request";
 import { deleteUser, getUsers, type UserAccount } from "@/api/users";
 import { canManageUsers, formatRole } from "@/constants/roles";
 import { useAuth } from "@/contexts/AuthContext";
@@ -74,7 +75,7 @@ export default function UsersPanel({ onCountChange }: { onCountChange?: (count: 
       }
       setAccounts(result.data);
     } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") return;
+      if (isAbortError(error)) return;
       setAccounts([]);
       setLoadError(getErrorMessage(error, "Unable to load users."));
     } finally {

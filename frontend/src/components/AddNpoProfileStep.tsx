@@ -7,8 +7,6 @@ import {
   BUDGET_OPTIONS,
   NPO_SIZE_OPTIONS,
   type NpoProfileValues,
-  type SelectedFocusArea,
-  toBudgetRange,
   withCurrentOption,
 } from "./AddNpoShared";
 import LocationInput from "./LocationInput";
@@ -30,36 +28,6 @@ type AddNpoProfileStepProps = {
 };
 
 const ACCEPTED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/jp2"];
-
-function parseCsvAutofill(text: string): Partial<NpoProfileValues> {
-  const lines = text
-    .trim()
-    .split(/\r?\n/)
-    .filter((line) => line.trim().length > 0);
-  if (lines.length < 2) return {};
-
-  const headers = lines[0].split(",").map((header) => header.trim().toLowerCase());
-  const row = lines[1].split(",").map((value) => value.trim());
-
-  const getValue = (keys: string[]): string => {
-    for (const key of keys) {
-      const index = headers.indexOf(key);
-      if (index >= 0 && row[index]) return row[index];
-    }
-    return "";
-  };
-
-  return {
-    title: getValue(["title", "name", "npo name"]),
-    website: getValue(["website", "website url", "url"]),
-    description: getValue(["description"]),
-    mission: getValue(["mission", "mission statement"]),
-    location: getValue(["location"]),
-    npoSize: getValue(["npo size", "size", "sizecategory"]),
-    budgetSize: toBudgetRange(getValue(["budget", "budget size"])),
-    focusAreaQuery: getValue(["focus area", "focus", "focusarea"]),
-  };
-}
 
 function createMediaPreviews(files: File[]): MediaPreview[] {
   return files.map((file) => ({
@@ -83,22 +51,6 @@ function TrashIcon() {
   );
 }
 
-function AutofillIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path
-        d="M10.5 2.5L12.8 4.8L7.2 10.4L4.9 10.7L5.2 8.4L10.5 2.5Z"
-        stroke="#3B9A9A"
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-      />
-      <path d="M11.8 1.2L13.5 2.9L12.1 4.3L10.4 2.6L11.8 1.2Z" fill="#3B9A9A" />
-      <path d="M3 16.5H17" stroke="#3B9A9A" strokeWidth="1.2" strokeLinecap="round" />
-      <path d="M2 13.5L4.5 11L6 12.5L3.5 15H2V13.5Z" fill="#3B9A9A" />
-    </svg>
-  );
-}
-
 export default function AddNpoProfileStep({ values, onChange, onNext }: AddNpoProfileStepProps) {
   const titleId = useId();
   const websiteId = useId();
@@ -109,7 +61,6 @@ export default function AddNpoProfileStep({ values, onChange, onNext }: AddNpoPr
   const budgetId = useId();
   const focusAreaId = useId();
 
-  const autofillInputRef = useRef<HTMLInputElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const mediaFilesRef = useRef<MediaPreview[]>([]);
 
@@ -160,8 +111,6 @@ export default function AddNpoProfileStep({ values, onChange, onNext }: AddNpoPr
 
   const handlePickFiles = () => fileInputRef.current?.click();
 
-  const handlePickAutofill = () => autofillInputRef.current?.click();
-
   const handleFiles = (files: FileList | null) => {
     if (!files) return;
     const picked = Array.from(files);
@@ -178,32 +127,6 @@ export default function AddNpoProfileStep({ values, onChange, onNext }: AddNpoPr
       previewUrl: URL.createObjectURL(file),
     }));
     syncMediaFiles([...mediaFiles, ...next]);
-  };
-
-  const handleAutofillFile = (file: File) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result !== "string") return;
-      const parsed = parseCsvAutofill(reader.result);
-      const focusAreaNames = parsed.focusAreaQuery
-        ? parsed.focusAreaQuery
-            .split(/[|,]/)
-            .map((name) => name.trim())
-            .filter(Boolean)
-        : [];
-
-      const matchedFocusAreas: SelectedFocusArea[] = focusAreaNames
-        .map((name) => focusAreaTags.find((tag) => tag.name.toLowerCase() === name.toLowerCase()))
-        .filter((tag): tag is TagMeta => tag !== undefined)
-        .map((tag) => ({ id: tag.id, name: tag.name }));
-
-      updateValues({
-        ...parsed,
-        focusAreaQuery: "",
-        focusAreas: matchedFocusAreas,
-      });
-    };
-    reader.readAsText(file);
   };
 
   const handleRemoveFile = (id: string) => {
@@ -260,32 +183,6 @@ export default function AddNpoProfileStep({ values, onChange, onNext }: AddNpoPr
 
   return (
     <>
-      <div className={styles.autofillCard}>
-        <div className={styles.autofillContent}>
-          <AutofillIcon />
-          <div className={styles.autofillText}>
-            <span className={styles.autofillTitle}>Autofill (Optional)</span>
-            <span className={styles.autofillDescription}>
-              Upload a CSV file to automatically fill nonprofit information.
-            </span>
-          </div>
-        </div>
-        <button type="button" className={styles.uploadFileButton} onClick={handlePickAutofill}>
-          Upload File
-        </button>
-        <input
-          ref={autofillInputRef}
-          type="file"
-          accept=".csv,text/csv"
-          className={styles.hiddenFileInput}
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file) handleAutofillFile(file);
-            event.currentTarget.value = "";
-          }}
-        />
-      </div>
-
       <div className={styles.field}>
         <label className={styles.caption} htmlFor={titleId}>
           Title<span className={styles.asterisk}>*</span>

@@ -310,14 +310,14 @@ router.get("/profile", async (req: Request, res: Response, next: NextFunction) =
   try {
     const auth = await authenticate(req);
     if (!auth.ok) {
-      return res.status(auth.status).json({ error: auth.error });
+      return next(createError(auth.status, auth.error));
     }
 
     const existing = await prisma.user.findUnique({
       where: { supabase_user_id: auth.userId },
     });
     if (!existing) {
-      return res.status(404).json({ error: "User profile not found." });
+      return next(createError(404, "User profile not found."));
     }
     return res.status(200).json(profileResponse(existing));
   } catch (err: unknown) {
@@ -330,12 +330,12 @@ router.get("/:id", ...requireAdmin, async (req: Request, res: Response, next: Ne
   try {
     const rawId: unknown = req.params.id;
     if (typeof rawId !== "string" || !USER_ID_PATTERN.test(rawId)) {
-      return res.status(400).json({ error: "A valid user id is required." });
+      return next(createError(400, "A valid user id is required."));
     }
 
     const requester = getRequestAuthUser(req);
     if (rawId === requester.supabase_user_id) {
-      return res.status(403).json({ error: "Use /api/users/profile to view your own profile." });
+      return next(createError(403, "Use /api/users/profile to view your own profile."));
     }
 
     const profile = await prisma.user.findUnique({
@@ -343,7 +343,7 @@ router.get("/:id", ...requireAdmin, async (req: Request, res: Response, next: Ne
     });
 
     if (!profile) {
-      return res.status(404).json({ error: "User profile not found." });
+      return next(createError(404, "User profile not found."));
     }
 
     return res.status(200).json(profileResponse(profile));
@@ -357,7 +357,7 @@ router.patch("/profile", async (req: Request, res: Response, next: NextFunction)
   try {
     const auth = await authenticate(req);
     if (!auth.ok) {
-      return res.status(auth.status).json({ error: auth.error });
+      return next(createError(auth.status, auth.error));
     }
 
     const body = req.body as Record<string, unknown>;
@@ -367,18 +367,16 @@ router.patch("/profile", async (req: Request, res: Response, next: NextFunction)
     const email = toNullableTrimmedString(body.email);
 
     if (!firstName || !email) {
-      return res
-        .status(400)
-        .json({ error: "firstName and email are required and must be non-empty." });
+      return next(createError(400, "firstName and email are required and must be non-empty."));
     }
     if (!isValidEmail(email)) {
-      return res.status(400).json({ error: "email is invalid." });
+      return next(createError(400, "email is invalid."));
     }
 
     if (auth.email !== email) {
       const authUpdate = await supabaseAdmin.auth.admin.updateUserById(auth.userId, { email });
       if (authUpdate.error) {
-        return res.status(400).json({ error: authUpdate.error.message });
+        return next(createError(400, authUpdate.error.message));
       }
     }
 
@@ -397,7 +395,7 @@ router.patch("/profile", async (req: Request, res: Response, next: NextFunction)
       return res.status(200).json(profileResponse(updated));
     } catch (err: unknown) {
       if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
-        return res.status(409).json({ error: "That email is already in use." });
+        return next(createError(409, "That email is already in use."));
       }
       throw err;
     }
@@ -411,15 +409,15 @@ router.patch("/profile/photo", async (req: Request, res: Response, next: NextFun
   try {
     const auth = await authenticate(req);
     if (!auth.ok) {
-      return res.status(auth.status).json({ error: auth.error });
+      return next(createError(auth.status, auth.error));
     }
 
     const body = req.body as Record<string, unknown>;
     const image = decodeImageDataUrl(body.image);
     if (!image) {
-      return res.status(400).json({
-        error: "image must be a base64-encoded PNG, JPEG, or WebP data URL up to 5MB.",
-      });
+      return next(
+        createError(400, "image must be a base64-encoded PNG, JPEG, or WebP data URL up to 5MB."),
+      );
     }
 
     const publicUrl = await uploadProfilePicture(auth.userId, image);
@@ -432,7 +430,7 @@ router.patch("/profile/photo", async (req: Request, res: Response, next: NextFun
       return res.status(200).json(profileResponse(updated));
     } catch (err: unknown) {
       if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2025") {
-        return res.status(404).json({ error: "User profile not found." });
+        return next(createError(404, "User profile not found."));
       }
       throw err;
     }

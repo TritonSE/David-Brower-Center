@@ -72,7 +72,6 @@ model OrganizationTag {
   @@schema("public")
 }
 
-/// Your application's users table
 model User {
   supabase_user_id String   @id @db.Uuid
   email            String   @unique

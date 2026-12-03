@@ -10,12 +10,11 @@ import {
   useState,
 } from "react";
 
-import { type AuthUser, supabase } from "../services/supabase";
-
 import type { ReactNode } from "react";
 
 import { getProfile, type Profile } from "@/api/profile";
 import { isAbortError } from "@/api/request";
+import { type AuthUser, supabase } from "@/services/supabase";
 
 /** Returns true when it has taken over sign-out (e.g. to confirm discarding unsaved edits). */
 export type SignOutGuard = () => boolean;

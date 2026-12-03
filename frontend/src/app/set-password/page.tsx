@@ -3,8 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import styles from "../signIn/SignIn.module.css";
-
+import styles from "@/app/signIn/SignIn.module.css";
 import { useAuth } from "@/contexts/AuthContext";
 import { MIN_PASSWORD_LENGTH, updatePassword, validateNewPassword } from "@/services/auth";
 

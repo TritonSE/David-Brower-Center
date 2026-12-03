@@ -13,12 +13,12 @@ import {
   useState,
 } from "react";
 
+import styles from "./AdminProfile.module.css";
+
 import { type Profile, updateProfile, updateProfilePhoto } from "@/api/profile";
 import { formatRole } from "@/constants/roles";
 import { useAuth } from "@/contexts/AuthContext";
 import { signIn, updatePassword, validateNewPassword } from "@/services/auth";
-
-import "./AdminProfile.css";
 
 const emptyProfile = {
   name: "",
@@ -33,7 +33,7 @@ const emptyPasswordForm = {
   confirm: "",
 };
 
-const defaultProfilePhotoSrc = "/AdminProfilePngs/default-avatar.svg";
+const defaultProfilePhotoSrc = "/adminProfile/defaultAvatar.svg";
 const photoCropStage = {
   width: 520,
   height: 230,
@@ -586,91 +586,101 @@ export default function AdminProfile() {
   });
 
   return (
-    <div className="page">
-      <section className="profile-card">
-        <div className="profile-card-inner">
-          <div className="profile-hero">
-            <div className="profile-avatar-shell">
+    <div className={styles.page}>
+      <section className={styles.profileCard}>
+        <div className={styles.profileCardInner}>
+          <div className={styles.profileHero}>
+            <div className={styles.profileAvatarShell}>
               {isLoading ? (
-                <div className="skeleton skeleton-avatar-large" aria-hidden="true" />
+                <div
+                  className={`${styles.skeleton} ${styles.skeletonAvatarLarge}`}
+                  aria-hidden="true"
+                />
               ) : (
                 <Image
                   src={avatarSrc}
                   alt={activeProfile.name}
                   width={100}
                   height={100}
-                  className="avatar-large"
+                  className={styles.avatarLarge}
                   unoptimized
                 />
               )}
               {isEditing && (
                 <button
                   type="button"
-                  className="avatar-edit-badge"
+                  className={styles.avatarEditBadge}
                   aria-label="Edit profile photo"
                   onClick={openPhotoEditor}
                 >
-                  <Image src="/AdminProfilePngs/Vector.png" alt="" width={18} height={18} />
+                  <Image src="/adminProfile/vector.png" alt="" width={18} height={18} />
                 </button>
               )}
             </div>
 
-            <div className="profile-text">
+            <div className={styles.profileText}>
               {isLoading ? (
                 <>
-                  <div className="skeleton skeleton-hero-name" aria-hidden="true" />
-                  <div className="skeleton skeleton-hero-role" aria-hidden="true" />
+                  <div
+                    className={`${styles.skeleton} ${styles.skeletonHeroName}`}
+                    aria-hidden="true"
+                  />
+                  <div
+                    className={`${styles.skeleton} ${styles.skeletonHeroRole}`}
+                    aria-hidden="true"
+                  />
                 </>
               ) : (
                 <>
                   <h1>{activeProfile.name}</h1>
-                  <p className="role-text">{formatRole(profile.role)}</p>
+                  <p className={styles.roleText}>{formatRole(profile.role)}</p>
                 </>
               )}
             </div>
           </div>
 
-          <section className="profile-section">
-            <div className="section-heading">
-              <h2 className="section-title">Personal Information</h2>
+          <section className={styles.profileSection}>
+            <div className={styles.sectionHeading}>
+              <h2 className={styles.sectionTitle}>Personal Information</h2>
 
               {!isEditing && !isLoading && !loadError && (
-                <button type="button" className="edit-inline-btn" onClick={startEditing}>
+                <button type="button" className={styles.editInlineBtn} onClick={startEditing}>
                   <span>Edit Profile</span>
-                  <Image
-                    src="/AdminProfilePngs/mdi-pencil-outline.svg"
-                    alt=""
-                    width={20}
-                    height={20}
-                  />
+                  <Image src="/adminProfile/mdiPencilOutline.svg" alt="" width={20} height={20} />
                 </button>
               )}
             </div>
 
-            <div className="details-grid">
-              <div className="detail-row">
-                <span className="detail-label">Name</span>
+            <div className={styles.detailsGrid}>
+              <div className={styles.detailRow}>
+                <span className={styles.detailLabel}>Name</span>
                 {isLoading ? (
-                  <span className="skeleton skeleton-detail-value" aria-hidden="true" />
+                  <span
+                    className={`${styles.skeleton} ${styles.skeletonDetailValue}`}
+                    aria-hidden="true"
+                  />
                 ) : isEditing ? (
                   <input
-                    className="input"
+                    className={styles.input}
                     value={draftProfile.name}
                     onChange={(e) => updateProfileField("name", e.target.value)}
                     autoCapitalize="words"
                   />
                 ) : (
-                  <span className="detail-value">{profile.name}</span>
+                  <span className={styles.detailValue}>{profile.name}</span>
                 )}
               </div>
 
-              <div className="detail-row">
-                <span className="detail-label">Email</span>
+              <div className={styles.detailRow}>
+                <span className={styles.detailLabel}>Email</span>
                 {isLoading ? (
-                  <span className="skeleton skeleton-detail-value" aria-hidden="true" />
+                  <span
+                    className={`${styles.skeleton} ${styles.skeletonDetailValue}`}
+                    aria-hidden="true"
+                  />
                 ) : isEditing ? (
                   <input
-                    className="input"
+                    className={styles.input}
                     type="email"
                     value={draftProfile.email}
                     onChange={(e) => updateProfileField("email", e.target.value)}
@@ -678,71 +688,81 @@ export default function AdminProfile() {
                     autoCapitalize="none"
                   />
                 ) : (
-                  <span className="detail-value">{profile.email}</span>
+                  <span className={styles.detailValue}>{profile.email}</span>
                 )}
               </div>
 
-              <div className="detail-row">
-                <span className="detail-label">Phone Number</span>
+              <div className={styles.detailRow}>
+                <span className={styles.detailLabel}>Phone Number</span>
                 {isLoading ? (
-                  <span className="skeleton skeleton-detail-value" aria-hidden="true" />
+                  <span
+                    className={`${styles.skeleton} ${styles.skeletonDetailValue}`}
+                    aria-hidden="true"
+                  />
                 ) : isEditing ? (
                   <input
-                    className="input"
+                    className={styles.input}
                     value={draftProfile.phone}
                     onChange={(e) => updateProfileField("phone", e.target.value)}
                     inputMode="numeric"
                   />
                 ) : (
-                  <span className="detail-value">{profile.phone}</span>
+                  <span className={styles.detailValue}>{profile.phone}</span>
                 )}
               </div>
 
-              <div className="detail-row">
-                <span className="detail-label">Role</span>
+              <div className={styles.detailRow}>
+                <span className={styles.detailLabel}>Role</span>
                 {isLoading ? (
-                  <span className="skeleton skeleton-detail-value" aria-hidden="true" />
+                  <span
+                    className={`${styles.skeleton} ${styles.skeletonDetailValue}`}
+                    aria-hidden="true"
+                  />
                 ) : isEditing ? (
                   <input
-                    className="input input-readonly"
+                    className={`${styles.input} ${styles.inputReadonly}`}
                     value={formatRole(profile.role)}
                     readOnly
                     tabIndex={-1}
                   />
                 ) : (
-                  <span className="detail-value">{formatRole(profile.role)}</span>
+                  <span className={styles.detailValue}>{formatRole(profile.role)}</span>
                 )}
               </div>
             </div>
 
-            <div className="section-divider" />
+            <div className={styles.sectionDivider} />
 
-            <div className="password-row">
-              <div className="password-meta">
-                <span className="detail-label">Password</span>
-                <button type="button" className="change-password-link" onClick={openChangePassword}>
+            <div className={styles.passwordRow}>
+              <div className={styles.passwordMeta}>
+                <span className={styles.detailLabel}>Password</span>
+                <button
+                  type="button"
+                  className={styles.changePasswordLink}
+                  onClick={openChangePassword}
+                >
                   Change Password?
                 </button>
               </div>
 
               {isEditing ? (
-                <div className="password-input-shell" aria-hidden="true">
-                  <span className="password-dots">••••••••</span>
+                <div className={styles.passwordInputShell} aria-hidden="true">
+                  <span className={styles.passwordDots}>••••••••</span>
                 </div>
               ) : (
-                <span className="detail-value password-text">••••••••</span>
+                <span className={`${styles.detailValue} ${styles.passwordText}`}>••••••••</span>
               )}
             </div>
 
             {(profileError ?? loadError) && (
-              <p className="form-error">{profileError ?? loadError}</p>
+              <p className={styles.formError}>{profileError ?? loadError}</p>
             )}
 
             {isEditing && (
-              <div className="profile-actions">
+              <div className={styles.profileActions}>
                 <button
                   type="button"
-                  className="save-btn save-btn-card"
+                  className={`${styles.saveBtn} ${styles.saveBtnCard}`}
                   onClick={() => void saveProfile()}
                   disabled={isSaving}
                 >
@@ -756,19 +776,19 @@ export default function AdminProfile() {
 
       {isPasswordModalOpen && (
         <div
-          className="password-modal-overlay"
+          className={styles.passwordModalOverlay}
           role="dialog"
           aria-modal="true"
           aria-labelledby="change-password-title"
         >
-          <div className="password-modal-card">
-            <div className="password-modal-header">
-              <h2 id="change-password-title" className="password-modal-title">
+          <div className={styles.passwordModalCard}>
+            <div className={styles.passwordModalHeader}>
+              <h2 id="change-password-title" className={styles.passwordModalTitle}>
                 Change Password
               </h2>
               <button
                 type="button"
-                className="password-modal-close"
+                className={styles.passwordModalClose}
                 onClick={closeChangePassword}
                 aria-label="Close change password"
               >
@@ -776,13 +796,13 @@ export default function AdminProfile() {
               </button>
             </div>
 
-            <div className="password-modal-form">
-              <label className="field-label" htmlFor="current-password">
+            <div className={styles.passwordModalForm}>
+              <label className={styles.fieldLabel} htmlFor="current-password">
                 Current password
               </label>
               <input
                 id="current-password"
-                className="input password-input password-modal-input"
+                className={`${styles.input} ${styles.passwordInput} ${styles.passwordModalInput}`}
                 type={focusedPasswordField === "current" ? "text" : "password"}
                 value={passwordForm.current}
                 onChange={(e) => updatePasswordField("current", e.target.value)}
@@ -792,12 +812,12 @@ export default function AdminProfile() {
                 }
               />
 
-              <label className="field-label" htmlFor="new-password">
+              <label className={styles.fieldLabel} htmlFor="new-password">
                 New password
               </label>
               <input
                 id="new-password"
-                className="input password-input password-modal-input"
+                className={`${styles.input} ${styles.passwordInput} ${styles.passwordModalInput}`}
                 type={focusedPasswordField === "next" ? "text" : "password"}
                 value={passwordForm.next}
                 onChange={(e) => updatePasswordField("next", e.target.value)}
@@ -805,12 +825,12 @@ export default function AdminProfile() {
                 onBlur={() => setFocusedPasswordField((field) => (field === "next" ? null : field))}
               />
 
-              <label className="field-label" htmlFor="confirm-password">
+              <label className={styles.fieldLabel} htmlFor="confirm-password">
                 Confirm new password
               </label>
               <input
                 id="confirm-password"
-                className="input password-input password-modal-input"
+                className={`${styles.input} ${styles.passwordInput} ${styles.passwordModalInput}`}
                 type={focusedPasswordField === "confirm" ? "text" : "password"}
                 value={passwordForm.confirm}
                 onChange={(e) => updatePasswordField("confirm", e.target.value)}
@@ -822,17 +842,17 @@ export default function AdminProfile() {
 
               {passwordToast && (
                 <div
-                  className={`toast toast-${passwordToast.type}`}
+                  className={`${styles.toast} ${passwordToast.type === "success" ? styles.toastSuccess : styles.toastError}`}
                   role="status"
                   aria-live="polite"
                 >
-                  <span className="toast-icon" aria-hidden="true">
+                  <span className={styles.toastIcon} aria-hidden="true">
                     {passwordToast.type === "success" ? "✓" : "×"}
                   </span>
-                  <span className="toast-message">{passwordToast.message}</span>
+                  <span className={styles.toastMessage}>{passwordToast.message}</span>
                   <button
                     type="button"
-                    className="toast-close"
+                    className={styles.toastClose}
                     onClick={() => setPasswordToast(null)}
                     aria-label="Close message"
                   >
@@ -841,10 +861,10 @@ export default function AdminProfile() {
                 </div>
               )}
 
-              <div className="password-modal-actions">
+              <div className={styles.passwordModalActions}>
                 <button
                   type="button"
-                  className="save-btn-inline password-modal-save"
+                  className={`${styles.saveBtnInline} ${styles.passwordModalSave}`}
                   onClick={() => void savePassword()}
                   disabled={isChangingPassword}
                 >
@@ -858,23 +878,25 @@ export default function AdminProfile() {
 
       {isPasswordSuccessOpen && (
         <div
-          className="password-modal-overlay"
+          className={styles.passwordModalOverlay}
           role="dialog"
           aria-modal="true"
           aria-labelledby="password-success-title"
         >
-          <div className="password-modal-card password-success-card">
-            <h2 id="password-success-title" className="password-success-title">
+          <div className={`${styles.passwordModalCard} ${styles.passwordSuccessCard}`}>
+            <h2 id="password-success-title" className={styles.passwordSuccessTitle}>
               Password Changed
             </h2>
-            <p className="password-success-text">You have successfully changed your password!</p>
-            <div className="password-success-icon" aria-hidden="true">
+            <p className={styles.passwordSuccessText}>
+              You have successfully changed your password!
+            </p>
+            <div className={styles.passwordSuccessIcon} aria-hidden="true">
               ✓
             </div>
-            <div className="password-success-actions">
+            <div className={styles.passwordSuccessActions}>
               <button
                 type="button"
-                className="save-btn-inline password-success-button"
+                className={`${styles.saveBtnInline} ${styles.passwordSuccessButton}`}
                 onClick={closeChangePassword}
               >
                 Back to profile
@@ -886,19 +908,19 @@ export default function AdminProfile() {
 
       {isPhotoModalOpen && (
         <div
-          className="password-modal-overlay"
+          className={styles.passwordModalOverlay}
           role="dialog"
           aria-modal="true"
           aria-labelledby="edit-photo-title"
         >
-          <div className="password-modal-card photo-modal-card">
-            <div className="password-modal-header">
-              <h2 id="edit-photo-title" className="password-modal-title">
+          <div className={`${styles.passwordModalCard} ${styles.photoModalCard}`}>
+            <div className={styles.passwordModalHeader}>
+              <h2 id="edit-photo-title" className={styles.passwordModalTitle}>
                 Edit Photo
               </h2>
               <button
                 type="button"
-                className="password-modal-close"
+                className={styles.passwordModalClose}
                 onClick={closePhotoEditor}
                 aria-label="Close edit photo"
               >
@@ -910,34 +932,34 @@ export default function AdminProfile() {
               ref={photoInputRef}
               type="file"
               accept="image/png,image/jpeg,image/jpg"
-              className="photo-hidden-input"
+              className={styles.photoHiddenInput}
               onChange={handlePhotoInputChange}
             />
 
             {!photoDraftSrc ? (
               <>
                 <div
-                  className="photo-upload-dropzone"
+                  className={styles.photoUploadDropzone}
                   onDragOver={(event) => event.preventDefault()}
                   onDrop={handlePhotoDrop}
                 >
-                  <p className="photo-upload-title">
+                  <p className={styles.photoUploadTitle}>
                     Drop your images here, or{" "}
                     <button
                       type="button"
-                      className="photo-upload-browse"
+                      className={styles.photoUploadBrowse}
                       onClick={() => photoInputRef.current?.click()}
                     >
                       browse
                     </button>
                   </p>
-                  <p className="photo-upload-subtitle">Supports JPG, JPEG2000, PNG</p>
+                  <p className={styles.photoUploadSubtitle}>Supports JPG, JPEG2000, PNG</p>
                 </div>
 
-                <div className="password-modal-actions">
+                <div className={styles.passwordModalActions}>
                   <button
                     type="button"
-                    className="save-btn-inline password-modal-save"
+                    className={`${styles.saveBtnInline} ${styles.passwordModalSave}`}
                     onClick={() => void savePhotoChanges()}
                     disabled
                   >
@@ -949,7 +971,7 @@ export default function AdminProfile() {
               <>
                 <div
                   ref={photoStageRef}
-                  className={`photo-editor-stage ${isDraggingPhoto ? "photo-editor-stage-dragging" : ""}`}
+                  className={`${styles.photoEditorStage} ${isDraggingPhoto ? styles.photoEditorStageDragging : ""}`}
                   onMouseDown={beginPhotoDrag}
                 >
                   {photoNaturalSize ? (
@@ -958,7 +980,7 @@ export default function AdminProfile() {
                       ref={photoPreviewRef}
                       src={photoDraftSrc}
                       alt="Profile photo preview"
-                      className="photo-editor-image"
+                      className={styles.photoEditorImage}
                       style={{
                         width: `${getPhotoBounds(photoNaturalSize.width, photoNaturalSize.height, photoZoom, getPhotoStageSize()).width}px`,
                         height: `${getPhotoBounds(photoNaturalSize.width, photoNaturalSize.height, photoZoom, getPhotoStageSize()).height}px`,
@@ -972,19 +994,19 @@ export default function AdminProfile() {
                       ref={photoPreviewRef}
                       src={photoDraftSrc}
                       alt="Profile photo preview"
-                      className="photo-editor-image photo-editor-image-hidden"
+                      className={`${styles.photoEditorImage} ${styles.photoEditorImageHidden}`}
                       onLoad={handlePhotoPreviewLoad}
                       draggable={false}
                     />
                   )}
-                  <div className="photo-editor-overlay" aria-hidden="true" />
+                  <div className={styles.photoEditorOverlay} aria-hidden="true" />
                 </div>
 
-                <div className="photo-editor-controls">
-                  <div className="photo-editor-zoom">
+                <div className={styles.photoEditorControls}>
+                  <div className={styles.photoEditorZoom}>
                     <button
                       type="button"
-                      className="photo-zoom-button"
+                      className={styles.photoZoomButton}
                       onClick={() => updatePhotoZoom(photoZoom - 0.1)}
                       aria-label="Zoom out"
                     >
@@ -996,23 +1018,23 @@ export default function AdminProfile() {
                       max={maxPhotoZoom}
                       step="0.01"
                       value={photoZoom}
-                      className="photo-zoom-slider"
+                      className={styles.photoZoomSlider}
                       onChange={(event) => updatePhotoZoom(Number(event.target.value))}
                     />
                     <button
                       type="button"
-                      className="photo-zoom-button"
+                      className={styles.photoZoomButton}
                       onClick={() => updatePhotoZoom(photoZoom + 0.1)}
                       aria-label="Zoom in"
                     >
                       +
                     </button>
-                    <span className="photo-zoom-value">{Math.round(photoZoom * 100)}%</span>
+                    <span className={styles.photoZoomValue}>{Math.round(photoZoom * 100)}%</span>
                   </div>
 
                   <button
                     type="button"
-                    className="save-btn-inline password-modal-save"
+                    className={`${styles.saveBtnInline} ${styles.passwordModalSave}`}
                     onClick={() => void savePhotoChanges()}
                     disabled={isSavingPhoto}
                   >
@@ -1020,7 +1042,7 @@ export default function AdminProfile() {
                   </button>
                 </div>
 
-                {photoError && <p className="form-error">{photoError}</p>}
+                {photoError && <p className={styles.formError}>{photoError}</p>}
               </>
             )}
           </div>
@@ -1029,25 +1051,25 @@ export default function AdminProfile() {
 
       {isPhotoSuccessOpen && (
         <div
-          className="password-modal-overlay"
+          className={styles.passwordModalOverlay}
           role="dialog"
           aria-modal="true"
           aria-labelledby="photo-success-title"
         >
-          <div className="password-modal-card password-success-card">
-            <h2 id="photo-success-title" className="password-success-title">
+          <div className={`${styles.passwordModalCard} ${styles.passwordSuccessCard}`}>
+            <h2 id="photo-success-title" className={styles.passwordSuccessTitle}>
               Profile Photo Changed
             </h2>
-            <p className="password-success-text">
+            <p className={styles.passwordSuccessText}>
               You have successfully changed your profile photo.
             </p>
-            <div className="password-success-icon" aria-hidden="true">
+            <div className={styles.passwordSuccessIcon} aria-hidden="true">
               ✓
             </div>
-            <div className="password-success-actions">
+            <div className={styles.passwordSuccessActions}>
               <button
                 type="button"
-                className="save-btn-inline password-success-button"
+                className={`${styles.saveBtnInline} ${styles.passwordSuccessButton}`}
                 onClick={() => setIsPhotoSuccessOpen(false)}
               >
                 Back to profile
@@ -1059,30 +1081,30 @@ export default function AdminProfile() {
 
       {showSignOutConfirm && (
         <div
-          className="modal-overlay"
+          className={styles.modalOverlay}
           role="dialog"
           aria-modal="true"
           aria-labelledby="sign-out-title"
         >
-          <div className="modal-card">
-            <h2 id="sign-out-title" className="modal-title">
+          <div className={styles.modalCard}>
+            <h2 id="sign-out-title" className={styles.modalTitle}>
               Sign Out?
             </h2>
-            <p className="modal-text">
+            <p className={styles.modalText}>
               You have unsaved profile changes. Save changes before signing out, or sign out now and
               lose them.
             </p>
-            <div className="modal-actions">
+            <div className={styles.modalActions}>
               <button
                 type="button"
-                className="modal-secondary"
+                className={styles.modalSecondary}
                 onClick={() => setShowSignOutConfirm(false)}
               >
                 Stay Here
               </button>
               <button
                 type="button"
-                className="modal-primary"
+                className={styles.modalPrimary}
                 onClick={() => {
                   setShowSignOutConfirm(false);
                   void handleSignOut();
