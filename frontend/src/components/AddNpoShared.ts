@@ -28,7 +28,14 @@ export type NpoProfileValues = {
   focusAreas: SelectedFocusArea[];
 };
 
-export const NPO_SIZE_OPTIONS = ["Large", "Medium", "Small", "Grassroots"] as const;
+/** Smallest to largest; filters, sorting, and the Add NPO dropdown all follow this order. */
+export const NPO_SIZE_OPTIONS = ["Grassroots", "Small", "Medium", "Large"] as const;
+
+/** Position in NPO_SIZE_OPTIONS; unknown values (including "Not provided") rank after all sizes. */
+export function sizeRank(size: string): number {
+  const index = (NPO_SIZE_OPTIONS as readonly string[]).indexOf(size);
+  return index === -1 ? NPO_SIZE_OPTIONS.length : index;
+}
 
 export const BUDGET_OPTIONS = [
   "Under $100K",

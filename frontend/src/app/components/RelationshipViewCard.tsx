@@ -49,9 +49,6 @@ export default function RelationshipViewCard({
         <h3 className="font-['Proxima_Nova','Helvetica_Neue',Arial,sans-serif] text-[16px]/[normal] font-bold text-black">
           Related NPOs
         </h3>
-        <p className="mt-1 font-['Proxima_Nova','Helvetica_Neue',Arial,sans-serif] text-[14px]/[normal] font-normal text-[#484848]">
-          explanation for primary, secondary, tertiary?
-        </p>
       </div>
 
       <div className="mt-[16px] flex w-full items-center gap-1 rounded-[30px] border border-[#d9d9d9] bg-white p-2">
@@ -66,7 +63,7 @@ export default function RelationshipViewCard({
                 setActiveTier(tierButton.value);
                 onTierChange?.(tierButton.value);
               }}
-              className={`flex-1 rounded-[40px] px-6 py-1 font-['Proxima_Nova','Helvetica_Neue',Arial,sans-serif] text-base/[32px] font-normal transition-colors ${
+              className={`flex-1 rounded-[40px] px-6 py-1.5 font-['Proxima_Nova','Helvetica_Neue',Arial,sans-serif] text-base/[32px] font-normal transition-colors ${
                 isActive ? "bg-[#3b9a9a] text-white" : "text-[#909090] hover:bg-[#f7f7f7]"
               }`}
               aria-pressed={isActive}
@@ -78,7 +75,7 @@ export default function RelationshipViewCard({
       </div>
 
       <div className="mt-6 w-full rounded-[16px] border border-[#d9d9d9] bg-white p-4">
-        <div className="flex h-[576px] flex-col gap-[10px] overflow-y-auto pr-1">
+        <div className="flex h-[576px] flex-col gap-[10px] overflow-y-auto scrollbar-hidden">
           {isLoading ? (
             <p className="font-['Proxima_Nova','Helvetica_Neue',Arial,sans-serif] text-[14px] text-[#6c6c6c]">
               Loading related NPOs...

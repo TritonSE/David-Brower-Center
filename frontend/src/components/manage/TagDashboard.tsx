@@ -5,7 +5,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import AddTagPopup from "../AddTagPopup";
 import {
   ManageDraftLockIcon,
-  ManageFilterIcon,
   ManagePublishedIcon,
   ManageSearchIcon,
   ManageSortIcon,
@@ -19,6 +18,7 @@ import TagRow from "./TagRow";
 import type { AssignedOrganization, ManageTag, ManageTagDraft } from "./types";
 import type { TagRecord, TagVisibility } from "@/api/tags";
 
+import { compareNames, type SortDirection } from "@/constants/sorting";
 import { proximaFontStyle } from "@/styles/fontStyles";
 
 export const STATIC_TAGS: ManageTag[] = [
@@ -111,6 +111,7 @@ export default function TagDashboard({
   const createTagButtonRef = useRef<HTMLButtonElement | null>(null);
   const [isAddTagOpen, setIsAddTagOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
   const [activeVisibilityFilter, setActiveVisibilityFilter] = useState<VisibilityFilter>("all");
   const [toast, setToast] = useState<ToastState | null>(null);
   const [newTagHighlight, setNewTagHighlight] = useState<{
@@ -141,14 +142,16 @@ export default function TagDashboard({
   const filteredTags = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLowerCase();
 
-    return tags.filter((tag) => {
-      const matchesQuery =
-        normalizedQuery.length === 0 || tag.name.toLowerCase().includes(normalizedQuery);
-      const matchesVisibility =
-        activeVisibilityFilter === "all" || tag.visibility === activeVisibilityFilter;
-      return matchesQuery && matchesVisibility;
-    });
-  }, [activeVisibilityFilter, searchQuery, tags]);
+    return tags
+      .filter((tag) => {
+        const matchesQuery =
+          normalizedQuery.length === 0 || tag.name.toLowerCase().includes(normalizedQuery);
+        const matchesVisibility =
+          activeVisibilityFilter === "all" || tag.visibility === activeVisibilityFilter;
+        return matchesQuery && matchesVisibility;
+      })
+      .sort((a, b) => compareNames(a.name, b.name, sortDirection));
+  }, [activeVisibilityFilter, searchQuery, sortDirection, tags]);
 
   const hasNoTags = tags.length === 0;
   const hasNoFilteredResults = !hasNoTags && filteredTags.length === 0;
@@ -170,14 +173,6 @@ export default function TagDashboard({
               className="h-[44px] w-full rounded-[100px] border border-[#b4b4b4] bg-white pl-[42px] pr-4 text-[16px] text-[#484848] placeholder:text-[#6c6c6c] outline-none"
             />
           </label>
-
-          <button
-            type="button"
-            aria-label="Filter tags"
-            className="ml-[-4px] flex h-[44px] w-[44px] items-center justify-center rounded-[60px] border border-[#b4b4b4] bg-white text-[#6c6c6c]"
-          >
-            <ManageFilterIcon className="h-[20px] w-[20px]" />
-          </button>
 
           {visibilityFilters.map((filter) => {
             const Icon = filter.icon;
@@ -221,12 +216,20 @@ export default function TagDashboard({
 
         <div className="flex flex-col">
           <div className="border-b border-black px-8 py-4">
-            <div className="font-proxima flex items-center gap-[4px] text-[16px] font-normal text-black">
+            <button
+              type="button"
+              onClick={() => setSortDirection((current) => (current === "asc" ? "desc" : "asc"))}
+              aria-label={`Sort by tag name, currently ${sortDirection === "asc" ? "A to Z" : "Z to A"}`}
+              title={sortDirection === "asc" ? "A to Z" : "Z to A"}
+              className="font-proxima flex items-center gap-[4px] text-[16px] font-normal text-black"
+            >
               <span className="inline-flex items-center justify-center text-[#1f1f1f]">
-                <ManageSortIcon className="h-[14px] w-[13px]" />
+                <ManageSortIcon
+                  className={`h-[14px] w-[13px] transition-transform ${sortDirection === "desc" ? "rotate-180" : ""}`}
+                />
               </span>
               <span>Tag Name</span>
-            </div>
+            </button>
           </div>
 
           <div>

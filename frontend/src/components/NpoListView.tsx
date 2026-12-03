@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { NPO_SIZE_OPTIONS, sizeRank } from "./AddNpoShared";
 import FilteringMenu from "./filteringmenu/FilteringMenu";
 import { ManageFilterIcon, ManageSearchIcon, SortArrowIcon } from "./icons/AppIcons";
 import SortMenuPopup, { SORT_OPTIONS } from "./SortMenuPopup";
@@ -20,6 +21,7 @@ export type Row = {
 };
 
 const MAX_VISIBLE_TAGS = 3;
+const NPO_SIZE_COUNT = NPO_SIZE_OPTIONS.length;
 
 type TagChipListProps = {
   tags: OrganizationTag[];
@@ -86,7 +88,7 @@ export function NpoListView({ rows, selectedId, onSelect }: NpoListViewProps) {
     for (const row of rows) {
       if (row.size && row.size !== "Not provided") seen.add(row.size);
     }
-    return [...seen].sort();
+    return [...seen].sort((a, b) => sizeRank(a) - sizeRank(b) || a.localeCompare(b));
   }, [rows]);
 
   const filteredRows = useMemo(() => {
@@ -106,10 +108,15 @@ export function NpoListView({ rows, selectedId, onSelect }: NpoListViewProps) {
           return a.name.localeCompare(b.name);
         case "NPO Name Z-A":
           return b.name.localeCompare(a.name);
+        // Organizations without a known size stay at the end in both directions.
         case "Size - Smallest to Largest":
-          return a.size.localeCompare(b.size);
-        case "Size - Largest to Smallest":
-          return b.size.localeCompare(a.size);
+          return sizeRank(a.size) - sizeRank(b.size) || a.name.localeCompare(b.name);
+        case "Size - Largest to Smallest": {
+          const unknownLast =
+            Number(sizeRank(a.size) === NPO_SIZE_COUNT) -
+            Number(sizeRank(b.size) === NPO_SIZE_COUNT);
+          return unknownLast || sizeRank(b.size) - sizeRank(a.size) || a.name.localeCompare(b.name);
+        }
         default:
           return 0;
       }

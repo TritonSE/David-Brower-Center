@@ -93,6 +93,41 @@ npm run set-owner -- person@example.com
 
 Run `npx prisma studio` for a GUI to view the database
 
+## Production setup and handoff
+
+Both apps deploy to Vercel. The backend's `vercel.json` also runs a daily cron job against `/api/keep-alive`, so the free-tier Supabase database is never paused for inactivity; keep that job enabled. Set `CRON_SECRET` in the backend's Vercel environment so only Vercel can call it.
+
+### Environment variables
+
+- **Backend:** `FRONTEND_ORIGIN` (the production frontend URL; comma-separate several), `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `DIRECT_URL`, optionally `CRON_SECRET`. The first `FRONTEND_ORIGIN` entry is also where invite emails send people to set their password.
+- **Frontend:** `NEXT_PUBLIC_BACKEND_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+
+### Database migrations
+
+Deploys do not run migrations. After merging a change under `backend/prisma/migrations`, apply it to the production database from `backend/` (with production `DIRECT_URL` in `.env`):
+
+```
+npx prisma migrate deploy
+```
+
+### Supabase Auth settings (dashboard)
+
+- **Authentication > URL Configuration:** set **Site URL** to the production frontend URL, and add `<frontend URL>/set-password` (and `http://localhost:3000/set-password` for local development) under **Redirect URLs**. Invite and password-reset emails link to that page; Supabase ignores redirects that are not listed.
+- **Authentication > Emails > SMTP Settings:** Supabase's built-in email sends only 2 emails per hour, which is not enough to invite staff. Configure a custom SMTP provider (e.g. Resend: host `smtp.resend.com`, port `465`, username `resend`, password = an API key with sending access) with a sender address on a domain verified with that provider. Adding a DMARC record on that domain helps keep emails out of spam.
+- **Authentication > Rate Limits:** with custom SMTP the email limit starts at 30 per hour; raise it if needed.
+- **Authentication > Emails > Templates:** reword the "Invite user" and "Reset password" emails so recipients recognize them.
+
+### Accounts
+
+People request access from the sign-in page; an owner approves them under Manage > Account Requests, which emails an invite. Owners can also add people directly under Manage > Users (leave the password blank to send an invite). Invited people choose their password at `/set-password`; anyone can reset theirs with "Forgot?" on the sign-in page. See [User roles](#user-roles) for owners vs. admins.
+
+### Known issues and ideas
+
+- In the graph's full network view, node labels are small and part of a cluster can sit behind the left panel; clicking a small node does not always open its profile (searching for the organization works).
+- The organization profile card covers the selected node and the account menu.
+- Many organizations have no budget, location, description, or mission yet; these show as "Not provided" until filled in.
+- Pending invites cannot be resent from the app; an owner can remove the user and add them again.
+
 ## Getting Supabase keys (for `backend/.env` / `.env.backend`)
 
 You need `DATABASE_URL` and `DIRECT_URL` in your backend env. Follow these steps:

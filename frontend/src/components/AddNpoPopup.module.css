@@ -616,8 +616,6 @@
   overflow-y: auto;
   min-height: 0;
   padding-right: 4px;
-  scrollbar-width: thin;
-  scrollbar-color: #d9d9d9 #f3f3f3;
 }
 
 .reviewSection {
@@ -954,4 +952,19 @@
 .mediaCard:hover::after,
 .mediaCard:hover .mediaDeleteButton {
   opacity: 1;
+}
+
+/* Scroll without a visible scrollbar (see the scrollbar-hidden utility in globals.css). */
+.content,
+.focusAreaDropdown,
+.dropdown,
+.reviewScrollBody {
+  scrollbar-width: none;
+}
+
+.content::-webkit-scrollbar,
+.focusAreaDropdown::-webkit-scrollbar,
+.dropdown::-webkit-scrollbar,
+.reviewScrollBody::-webkit-scrollbar {
+  display: none;
 }

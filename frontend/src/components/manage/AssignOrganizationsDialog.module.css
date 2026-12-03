@@ -175,3 +175,12 @@
 .saveButton:hover {
   filter: brightness(0.97);
 }
+
+/* Scroll without a visible scrollbar (see the scrollbar-hidden utility in globals.css). */
+.listWrapper {
+  scrollbar-width: none;
+}
+
+.listWrapper::-webkit-scrollbar {
+  display: none;
+}

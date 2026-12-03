@@ -40,7 +40,7 @@ export default function FilteringMenu({
       className="bg-white border-[#B4B4B4] rounded-2xl border flex flex-col overflow-hidden max-h-[calc(100vh-200px)]"
       style={{ width: "409px" }}
     >
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-6">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-hidden p-6">
         {focusAreaState === "ready" ? (
           <SelectionBox
             title="Focus Area"

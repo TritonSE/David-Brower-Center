@@ -47,8 +47,7 @@ type GraphEdge = {
 
 const POPUP_FADE_DURATION_MS = 200;
 
-// "Opportunity Type" has no backing field yet, so it always renders grayed out.
-const FILTER_CATEGORIES = ["Focus Area", "Location", "Size", "Opportunity Type", "Budget"] as const;
+const FILTER_CATEGORIES = ["Focus Area", "Location", "Size", "Budget"] as const;
 
 type GraphFilterCategory = (typeof FILTER_CATEGORIES)[number];
 
@@ -795,7 +794,7 @@ export default function GraphPage() {
         {selectedOrgId ? (
           <div
             ref={popupCardRef}
-            className="pointer-events-auto max-h-[calc(100vh-64px)] max-w-160 overflow-y-auto rounded-[30px] bg-white shadow-[0_12px_30px_rgba(0,0,0,0.1)] transition-transform duration-200"
+            className="pointer-events-auto max-h-[calc(100vh-64px)] max-w-160 overflow-y-auto scrollbar-hidden rounded-[30px] bg-white shadow-[0_12px_30px_rgba(0,0,0,0.1)] transition-transform duration-200"
             style={{
               transform: isCardVisible ? "translateY(0)" : "translateY(8px)",
             }}

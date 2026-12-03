@@ -34,6 +34,7 @@ import type { TagRecord } from "@/api/tags";
 
 import { deleteOrganization, getOrganizationById } from "@/api/organization";
 import { deleteTag, getManageTags, updateTag } from "@/api/tags";
+import { compareNames, type SortDirection } from "@/constants/sorting";
 import { useAuth } from "@/contexts/AuthContext";
 import { useOrganizations } from "@/contexts/OrganizationsContext";
 import { proximaFontStyle } from "@/styles/fontStyles";
@@ -94,6 +95,7 @@ export default function ManagePage() {
 
   const [activeManageMode, setActiveManageMode] = useState<ManageMode>("npos");
   const [searchQuery, setSearchQuery] = useState("");
+  const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [manageTags, setManageTags] = useState<ManageTag[]>([]);
   const [accountRequestCount, setAccountRequestCount] = useState(0);
@@ -266,9 +268,11 @@ export default function ManagePage() {
 
   const visibleRows = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    if (!query) return organizations;
-    return organizations.filter((row) => row.name.toLowerCase().includes(query));
-  }, [organizations, searchQuery]);
+    const matches = query
+      ? organizations.filter((row) => row.name.toLowerCase().includes(query))
+      : organizations;
+    return [...matches].sort((a, b) => compareNames(a.name, b.name, sortDirection));
+  }, [organizations, searchQuery, sortDirection]);
 
   function handleToggleRow(rowId: string) {
     setSelectedIds((current) =>
@@ -579,11 +583,23 @@ export default function ManagePage() {
                 <div className="flex flex-col">
                   <div className="border-b border-[#d9d9d9] px-4 py-3 text-sm font-semibold text-black">
                     <div className="flex items-center">
-                      <div className="flex w-1/3 shrink-0 items-center gap-2">
-                        <span className="inline-flex items-center justify-center">
-                          <ManageSortIcon className="h-[14px] w-[13px] text-[#1f1f1f]" />
-                        </span>
-                        <span>NPO</span>
+                      <div className="flex w-1/3 shrink-0 items-center">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSortDirection((current) => (current === "asc" ? "desc" : "asc"))
+                          }
+                          aria-label={`Sort by NPO name, currently ${sortDirection === "asc" ? "A to Z" : "Z to A"}`}
+                          title={sortDirection === "asc" ? "A to Z" : "Z to A"}
+                          className="inline-flex items-center gap-2"
+                        >
+                          <span className="inline-flex items-center justify-center">
+                            <ManageSortIcon
+                              className={`h-[14px] w-[13px] text-[#1f1f1f] transition-transform ${sortDirection === "desc" ? "rotate-180" : ""}`}
+                            />
+                          </span>
+                          <span>NPO</span>
+                        </button>
                       </div>
                       <span className="flex-1 text-center whitespace-nowrap">Last Updated</span>
                       <span className="flex-1" />
@@ -690,7 +706,7 @@ export default function ManagePage() {
       >
         {selectedOrgId ? (
           <div
-            className="pointer-events-auto max-h-[calc(100vh-64px)] max-w-160 overflow-y-auto rounded-[30px] bg-white shadow-[0_12px_30px_rgba(0,0,0,0.1)] transition-transform duration-200"
+            className="pointer-events-auto max-h-[calc(100vh-64px)] max-w-160 overflow-y-auto scrollbar-hidden rounded-[30px] bg-white shadow-[0_12px_30px_rgba(0,0,0,0.1)] transition-transform duration-200"
             style={{ transform: isCardVisible ? "translateY(0)" : "translateY(8px)" }}
           >
             {selectedCardProps ? (

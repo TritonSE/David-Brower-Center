@@ -56,22 +56,6 @@
   line-height: 1.5;
 }
 
-.confirmationFooter {
-  margin: 1.5rem 0 0;
-  font-size: 0.875rem;
-  color: #6b7280;
-}
-
-.confirmationLink {
-  font-weight: 500;
-  color: #2563eb;
-  text-decoration: underline;
-}
-
-.confirmationLink:hover {
-  color: #1d4ed8;
-}
-
 /* Sign-in / Sign-up – headings and form */
 .authHeading {
   font-size: 2rem;
@@ -207,27 +191,6 @@
   opacity: 0.7;
 }
 
-.authBtnGoogle {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  border-radius: 0.5rem;
-  border: 1px solid #d1d5db;
-  background: white;
-  padding: 0.625rem 1rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #1f2937;
-  cursor: pointer;
-  transition: background-color 0.15s;
-}
-
-.authBtnGoogle:hover {
-  background-color: #f9fafb;
-}
-
 /* Links and footer textc*/
 
 .authLink {
@@ -253,38 +216,6 @@
 }
 
 /* Divider ("or")c*/
-
-.authDivider {
-  position: relative;
-  margin: 1.5rem 0;
-}
-
-.authDividerLine {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  pointer-events: none;
-}
-
-.authDividerLine::before {
-  content: "";
-  width: 100%;
-  border-top: 1px solid #e5e7eb;
-}
-
-.authDividerText {
-  position: relative;
-  display: flex;
-  justify-content: center;
-}
-
-.authDividerText span {
-  background: white;
-  padding: 0 0.5rem;
-  font-size: 0.875rem;
-  color: #9ca3af;
-}
 
 /* Validation and icons*/
 
@@ -335,10 +266,4 @@
   height: 1rem;
   flex-shrink: 0;
   color: #ef4444;
-}
-
-.authIconGoogle {
-  width: 1.25rem;
-  height: 1.25rem;
-  object-fit: contain;
 }

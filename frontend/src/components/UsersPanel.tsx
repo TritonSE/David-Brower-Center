@@ -3,13 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import AddAdminPopup from "./AddAdminPopup";
-import {
-  ManageAddIcon,
-  ManageEditIcon,
-  ManageFilterIcon,
-  ManageSearchIcon,
-  TrashIcon,
-} from "./icons/AppIcons";
+import { ManageAddIcon, ManageEditIcon, ManageSearchIcon, TrashIcon } from "./icons/AppIcons";
 
 import { deleteUser, getUsers, type UserAccount } from "@/api/users";
 import { canManageUsers, formatRole } from "@/constants/roles";
@@ -213,14 +207,6 @@ export default function UsersPanel({ onCountChange }: { onCountChange?: (count: 
               className="h-[44px] w-full rounded-[100px] border border-[#b4b4b4] bg-white pl-[42px] pr-4 text-[16px] font-normal text-[#484848] placeholder:text-[#6c6c6c] outline-none"
             />
           </label>
-
-          <button
-            type="button"
-            aria-label="Open filters"
-            className="flex h-[44px] w-[44px] items-center justify-center rounded-[60px] border border-[#b4b4b4]"
-          >
-            <ManageFilterIcon className="h-[20px] w-[20px] text-[#6c6c6c]" />
-          </button>
         </div>
 
         {canManage ? (

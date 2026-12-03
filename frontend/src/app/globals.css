@@ -1,5 +1,18 @@
 @import "tailwindcss";
 
+/*
+ * Scrolls without showing a scrollbar (trackpad, mouse wheel, and keyboard still work).
+ * Used on menus, panels, and popups, where a classic scrollbar takes width and squeezes content.
+ * Leave it off the main page and horizontally scrolling tables, where the bar is the only cue.
+ */
+@utility scrollbar-hidden {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;

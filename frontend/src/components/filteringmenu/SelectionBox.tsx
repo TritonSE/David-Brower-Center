@@ -57,10 +57,11 @@ export default function SelectionBox({
           return (
             <button
               key={option}
+              type="button"
               onClick={() => toggleOption(option)}
               style={{ fontFamily: "var(--font-rubik)" }}
               className={`
-                px-4 h-[40px] text-[13px] relative cursor-pointer border rounded-full text-sm transition-colors
+                px-4 py-2 min-h-[40px] max-w-full leading-tight text-center text-[13px] relative cursor-pointer border rounded-[20px] text-sm transition-colors
                 ${
                   isSelected
                     ? "bg-[#3B9A9A] text-white border-[#D9D9D9]"

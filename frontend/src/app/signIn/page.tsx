@@ -8,19 +8,6 @@ import { sendPasswordReset, signIn } from "../../services/auth";
 
 import styles from "./SignIn.module.css";
 
-function GoogleIcon() {
-  return (
-    <Image
-      src="/Sign_In/svgs/icons8-google-1.svg"
-      alt="Google"
-      width={20}
-      height={20}
-      className={styles.authIconGoogle}
-      aria-hidden
-    />
-  );
-}
-
 function EyeIcon({ show }: { show: boolean }) {
   if (show) {
     return (
@@ -208,12 +195,6 @@ export default function SignIn() {
           <p className={styles.confirmationBody}>
             You will be notified by email if your account is approved.
           </p>
-          <p className={styles.confirmationFooter}>
-            Haven&apos;t received a response yet?{" "}
-            <a href="#" className={styles.confirmationLink}>
-              Contact us
-            </a>
-          </p>
         </div>
       </div>
     );
@@ -307,18 +288,6 @@ export default function SignIn() {
                 Sign up
               </button>
             </p>
-
-            <div className={styles.authDivider}>
-              <div className={styles.authDividerLine} />
-              <div className={styles.authDividerText}>
-                <span>or</span>
-              </div>
-            </div>
-
-            <button type="button" className={styles.authBtnGoogle}>
-              <GoogleIcon />
-              Sign in with Google
-            </button>
           </>
         ) : (
           <>
