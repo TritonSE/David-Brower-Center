@@ -1,6 +1,7 @@
 import { type NextFunction, type Request, type Response, Router } from "express";
 import createError from "http-errors";
 
+import { SET_PASSWORD_URL } from "../config";
 import { prisma } from "../lib/prisma";
 import { DEFAULT_ROLE } from "../lib/roles";
 import { supabaseAdmin } from "../lib/supabaseClients";
@@ -153,16 +154,10 @@ router.post(
         return;
       }
 
-      const inviteResult = (await supabaseAdmin.auth.admin.inviteUserByEmail(
-        accountRequest.email,
-        accountRequest.name
-          ? {
-              data: {
-                name: accountRequest.name,
-              },
-            }
-          : undefined,
-      )) as SupabaseInviteResult;
+      const inviteResult = (await supabaseAdmin.auth.admin.inviteUserByEmail(accountRequest.email, {
+        redirectTo: SET_PASSWORD_URL,
+        ...(accountRequest.name ? { data: { name: accountRequest.name } } : {}),
+      })) as SupabaseInviteResult;
 
       if (inviteResult.error || !inviteResult.data.user) {
         throw createError(

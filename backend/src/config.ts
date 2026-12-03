@@ -29,6 +29,13 @@ if (FRONTEND_ORIGINS.length === 0) {
 
 /** Primary frontend origin (first entry). Kept for callers that need a single value. */
 const FRONTEND_ORIGIN = FRONTEND_ORIGINS[0]!;
+
+/**
+ * Where invite emails send people to choose their password (frontend/src/app/set-password).
+ * Supabase only honors it if it is listed under Authentication > URL Configuration >
+ * Redirect URLs; otherwise it falls back to the project's Site URL.
+ */
+const SET_PASSWORD_URL = `${FRONTEND_ORIGIN}/set-password`;
 const SUPABASE_URL = throwIfUndefined(process.env.SUPABASE_URL, InternalError.NO_SUPABASE_URL);
 const SUPABASE_ANON_KEY = throwIfUndefined(
   process.env.SUPABASE_ANON_KEY,
@@ -43,6 +50,7 @@ export {
   FRONTEND_ORIGIN,
   FRONTEND_ORIGINS,
   PORT,
+  SET_PASSWORD_URL,
   SUPABASE_ANON_KEY,
   SUPABASE_SERVICE_ROLE_KEY,
   SUPABASE_URL,

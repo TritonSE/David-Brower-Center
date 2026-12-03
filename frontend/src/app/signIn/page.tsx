@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { createAccountCreationRequest } from "../../api/accountCreationRequests";
-import { signIn } from "../../services/auth";
+import { sendPasswordReset, signIn } from "../../services/auth";
 
 import styles from "./SignIn.module.css";
 
@@ -58,7 +58,7 @@ function EyeIcon({ show }: { show: boolean }) {
   );
 }
 
-type AuthMode = "signin" | "signup" | "signup-success";
+type AuthMode = "signin" | "signup" | "signup-success" | "forgot" | "forgot-sent";
 
 export default function SignIn() {
   const router = useRouter();
@@ -72,6 +72,9 @@ export default function SignIn() {
   const [signUpError, setSignUpError] = useState<string | null>(null);
   const [signInError, setSignInError] = useState<string | null>(null);
   const [isSignUpSubmitting, setIsSignUpSubmitting] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetError, setResetError] = useState<string | null>(null);
+  const [isResetSubmitting, setIsResetSubmitting] = useState(false);
 
   const nameError = signUpTouched && !signUpName.trim();
   const emailError = signUpTouched && !signUpEmail.trim();
@@ -109,6 +112,88 @@ export default function SignIn() {
       console.error(error);
       setSignInError(error instanceof Error ? error.message : "Unable to sign in.");
     }
+  }
+
+  async function handleResetSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const email = resetEmail.trim();
+    if (!email) {
+      setResetError("Enter your email address.");
+      return;
+    }
+    setResetError(null);
+    setIsResetSubmitting(true);
+    try {
+      await sendPasswordReset(email);
+      setMode("forgot-sent");
+    } catch (error) {
+      console.error(error);
+      setResetError(error instanceof Error ? error.message : "Unable to send a reset link.");
+    } finally {
+      setIsResetSubmitting(false);
+    }
+  }
+
+  function backToSignIn() {
+    setResetError(null);
+    setMode("signin");
+  }
+
+  if (mode === "forgot" || mode === "forgot-sent") {
+    return (
+      <div className={styles.authPage}>
+        <div className={styles.authCard}>
+          <h1 className={styles.authHeading}>Reset password</h1>
+          {mode === "forgot-sent" ? (
+            <p className={styles.authSubheading}>
+              If an account exists for {resetEmail.trim()}, we&apos;ve emailed it a link to choose a
+              new password. The link expires after a while, so use it soon.
+            </p>
+          ) : (
+            <>
+              <p className={styles.authSubheading}>
+                Enter your account email and we&apos;ll send you a link to choose a new password.
+              </p>
+              <form
+                className={styles.authForm}
+                onSubmit={(e) => {
+                  void handleResetSubmit(e);
+                }}
+              >
+                <div className={styles.authFieldGroup}>
+                  <label htmlFor="reset-email" className={styles.authLabel}>
+                    Email
+                  </label>
+                  <input
+                    id="reset-email"
+                    type="email"
+                    autoComplete="email"
+                    value={resetEmail}
+                    onChange={(e) => setResetEmail(e.target.value)}
+                    className={styles.authInput}
+                    placeholder="email@address.com"
+                    disabled={isResetSubmitting}
+                  />
+                </div>
+                {resetError && <p className={styles.authError}>{resetError}</p>}
+                <button
+                  type="submit"
+                  className={styles.authBtnPrimary}
+                  disabled={isResetSubmitting}
+                >
+                  {isResetSubmitting ? "Sending..." : "Send reset link"}
+                </button>
+              </form>
+            </>
+          )}
+          <p className={styles.authFooterText}>
+            <button type="button" onClick={backToSignIn} className={styles.authLink}>
+              Back to sign in
+            </button>
+          </p>
+        </div>
+      </div>
+    );
   }
 
   if (mode === "signup-success") {
@@ -168,9 +253,17 @@ export default function SignIn() {
                   <label htmlFor="password" className={styles.authLabel}>
                     Password
                   </label>
-                  <a href="#" className={styles.authLink}>
+                  <button
+                    type="button"
+                    className={styles.authLink}
+                    onClick={() => {
+                      setResetEmail(signInEmail);
+                      setResetError(null);
+                      setMode("forgot");
+                    }}
+                  >
                     Forgot?
-                  </a>
+                  </button>
                 </div>
                 <div className={styles.authInputWrapper}>
                   <input

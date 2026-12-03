@@ -113,6 +113,19 @@ describe("who can manage users", () => {
     expect(userOf(res).role).toBe("admin");
   });
 
+  it("sends people added without a password an invite to set one", async () => {
+    const res = await request(app)
+      .post("/api/users")
+      .set(as(owner.supabase_user_id))
+      .send({ email: "invitee@example.org" });
+    expect(res.status).toBe(201);
+    expect(authAdmin.createUser).not.toHaveBeenCalled();
+    expect(authAdmin.inviteUserByEmail).toHaveBeenCalledWith(
+      "invitee@example.org",
+      expect.objectContaining({ redirectTo: "http://localhost:3000/set-password" }),
+    );
+  });
+
   it("lets owners add another owner", async () => {
     const res = await request(app)
       .post("/api/users")
@@ -243,6 +256,11 @@ describe("who can handle account requests", () => {
       where: { email: "applicant@example.org" },
     });
     expect(created.role).toBe("admin");
+    // The invite email must land on the page where they choose a password.
+    expect(authAdmin.inviteUserByEmail).toHaveBeenCalledWith(
+      "applicant@example.org",
+      expect.objectContaining({ redirectTo: "http://localhost:3000/set-password" }),
+    );
   });
 });
 

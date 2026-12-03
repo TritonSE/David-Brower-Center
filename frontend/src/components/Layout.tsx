@@ -21,7 +21,8 @@ export default function Layout({ children }: LayoutProps) {
   const { isSignedIn, user, profile, signOut, runSignOutGuard } = auth;
   const pathname = usePathname();
   const router = useRouter();
-  const showHeader = pathname !== "/signIn";
+  // Sign-in and the emailed set-password page stand alone, without the app header.
+  const showHeader = pathname !== "/signIn" && pathname !== "/set-password";
 
   const avatarSrc = profile?.profilePicture || DEFAULT_AVATAR_SRC;
 

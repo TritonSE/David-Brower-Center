@@ -16,6 +16,7 @@ import {
 import { type Profile, updateProfile, updateProfilePhoto } from "@/api/profile";
 import { formatRole } from "@/constants/roles";
 import { useAuth } from "@/contexts/AuthContext";
+import { signIn, updatePassword, validateNewPassword } from "@/services/auth";
 
 import "./AdminProfile.css";
 
@@ -176,6 +177,7 @@ function getCenteredPhotoPosition(naturalSize: PhotoSize, zoom: number, stage: P
 export default function AdminProfile() {
   const {
     signOut,
+    user: authUser,
     profile: authProfile,
     isProfileLoading: isLoading,
     profileError: loadError,
@@ -209,6 +211,7 @@ export default function AdminProfile() {
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [passwordForm, setPasswordForm] = useState(emptyPasswordForm);
   const [focusedPasswordField, setFocusedPasswordField] = useState<PasswordField | null>(null);
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [passwordToast, setPasswordToast] = useState<{
     type: "success" | "error";
     message: string;
@@ -516,26 +519,52 @@ export default function AdminProfile() {
     }
   }
 
-  function savePassword() {
+  async function savePassword() {
+    if (isChangingPassword) return;
     const { current, next, confirm } = passwordForm;
 
-    if (next && confirm && next !== confirm) {
-      setPasswordToast({ type: "error", message: "Passwords do not match." });
-      return;
-    }
-
     if (!current || !next || !confirm) {
-      if (current || next || confirm) {
-        setPasswordToast({ type: "error", message: "Please finish filling out the fields." });
-      }
+      setPasswordToast({ type: "error", message: "Please finish filling out the fields." });
       return;
     }
 
-    setPasswordForm(emptyPasswordForm);
-    setFocusedPasswordField(null);
+    const problem = validateNewPassword(next, confirm);
+    if (problem) {
+      setPasswordToast({ type: "error", message: problem });
+      return;
+    }
+
+    // Supabase's sign-in email, which can differ from the profile's until a change confirms.
+    const email = authUser?.email ?? authProfile?.email;
+    if (!email) {
+      setPasswordToast({ type: "error", message: "Unable to confirm your account email." });
+      return;
+    }
+
+    setIsChangingPassword(true);
     setPasswordToast(null);
-    setIsPasswordModalOpen(false);
-    setIsPasswordSuccessOpen(true);
+    try {
+      // Supabase lets any signed-in session set a new password, so check the current one first.
+      try {
+        await signIn({ email, password: current });
+      } catch {
+        setPasswordToast({ type: "error", message: "Current password is incorrect." });
+        return;
+      }
+
+      await updatePassword(next);
+      setPasswordForm(emptyPasswordForm);
+      setFocusedPasswordField(null);
+      setIsPasswordModalOpen(false);
+      setIsPasswordSuccessOpen(true);
+    } catch (error) {
+      setPasswordToast({
+        type: "error",
+        message: error instanceof Error ? error.message : "Unable to change your password.",
+      });
+    } finally {
+      setIsChangingPassword(false);
+    }
   }
 
   async function handleSignOut() {
@@ -816,9 +845,10 @@ export default function AdminProfile() {
                 <button
                   type="button"
                   className="save-btn-inline password-modal-save"
-                  onClick={savePassword}
+                  onClick={() => void savePassword()}
+                  disabled={isChangingPassword}
                 >
-                  Save Changes
+                  {isChangingPassword ? "Saving..." : "Save Changes"}
                 </button>
               </div>
             </div>

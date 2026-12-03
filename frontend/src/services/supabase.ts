@@ -47,6 +47,11 @@ type AuthApi = {
   ) => AuthListenerResponse;
   signInWithPassword: (credentials: { email: string; password: string }) => Promise<AuthResponse>;
   signOut: () => Promise<AuthSignOutResponse>;
+  updateUser: (attributes: { password: string }) => Promise<AuthResponse>;
+  resetPasswordForEmail: (
+    email: string,
+    options: { redirectTo: string },
+  ) => Promise<{ error: AuthErrorLike | null }>;
 };
 
 export type SupabaseClientLike = {

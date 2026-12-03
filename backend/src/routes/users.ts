@@ -3,6 +3,7 @@ import { Buffer } from "node:buffer";
 import { type NextFunction, type Request, type Response, Router } from "express";
 import createError from "http-errors";
 
+import { SET_PASSWORD_URL } from "../config";
 import { Prisma } from "../generated/prisma/client";
 import { prisma } from "../lib/prisma";
 import { DEFAULT_ROLE, isRole, ROLES } from "../lib/roles";
@@ -232,6 +233,7 @@ router.post("/", ...requireOwner, async (req: Request, res: Response, next: Next
           },
         })
       : await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
+          redirectTo: SET_PASSWORD_URL,
           data: {
             firstName,
             lastName,
